@@ -1302,6 +1302,313 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiError'
+  /api/v1/plan-cuentas:
+    get:
+      operationId: getApiV1Plan-cuentas
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          default: 0
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        schema:
+          default: 100
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageDto_A'
+        '400':
+          description: 'Invalid value for: query parameter page, Invalid value for:
+            query parameter size'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    post:
+      operationId: postApiV1Plan-cuentas
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanCuentaInputDto'
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanCuentaDto'
+        '400':
+          description: 'Invalid value for: body'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/plan-cuentas/{id}:
+    get:
+      operationId: getApiV1Plan-cuentasId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanCuentaDto'
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    put:
+      operationId: putApiV1Plan-cuentasId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanCuentaInputDto'
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanCuentaDto'
+        '400':
+          description: 'Invalid value for: body'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      operationId: deleteApiV1Plan-cuentasId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: ''
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/asientos:
+    get:
+      operationId: getApiV1Asientos
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          default: 0
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        schema:
+          default: 50
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageDto_A'
+        '400':
+          description: 'Invalid value for: query parameter page, Invalid value for:
+            query parameter size'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    post:
+      operationId: postApiV1Asientos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AsientoInputDto'
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AsientoDto'
+        '400':
+          description: 'Invalid value for: body'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/asientos/{id}:
+    get:
+      operationId: getApiV1AsientosId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AsientoDto'
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/contabilidad/balance-prueba:
+    get:
+      operationId: getApiV1ContabilidadBalance-prueba
+      parameters:
+      - name: desde
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BalanceRowDto'
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/contabilidad/estado-resultados:
+    get:
+      operationId: getApiV1ContabilidadEstado-resultados
+      parameters:
+      - name: desde
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EstadoResultadosDto'
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/contabilidad/balance-general:
+    get:
+      operationId: getApiV1ContabilidadBalance-general
+      parameters:
+      - name: desde
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BalanceGeneralDto'
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
 components:
   schemas:
     AlertaDto:
@@ -1395,6 +1702,97 @@ components:
             type: string
         traceId:
           type: string
+    AsientoDto:
+      title: AsientoDto
+      type: object
+      required:
+      - id
+      - numero
+      - fecha
+      - descripcion
+      - origen
+      - estado
+      - totalDebe
+      - totalHaber
+      properties:
+        id:
+          type: string
+        numero:
+          type: string
+        fecha:
+          type: string
+        descripcion:
+          type: string
+        referencia:
+          type: string
+        origen:
+          type: string
+        estado:
+          type: string
+        totalDebe:
+          type: number
+        totalHaber:
+          type: number
+        lineas:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineaAsientoDto'
+    AsientoInputDto:
+      title: AsientoInputDto
+      type: object
+      required:
+      - descripcion
+      properties:
+        descripcion:
+          type: string
+        referencia:
+          type: string
+        origen:
+          type: string
+        lineas:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineaAsientoInputDto'
+    BalanceGeneralDto:
+      title: BalanceGeneralDto
+      type: object
+      required:
+      - activo
+      - pasivo
+      - capital
+      - ecuacion
+      properties:
+        activo:
+          type: number
+        pasivo:
+          type: number
+        capital:
+          type: number
+        ecuacion:
+          type: number
+    BalanceRowDto:
+      title: BalanceRowDto
+      type: object
+      required:
+      - codigo
+      - nombre
+      - tipo
+      - debe
+      - haber
+      - saldo
+      properties:
+        codigo:
+          type: string
+        nombre:
+          type: string
+        tipo:
+          type: string
+        debe:
+          type: number
+        haber:
+          type: number
+        saldo:
+          type: number
     ClienteDto:
       title: ClienteDto
       type: object
@@ -1722,6 +2120,20 @@ components:
           type: number
         descuento:
           type: number
+    EstadoResultadosDto:
+      title: EstadoResultadosDto
+      type: object
+      required:
+      - ingresos
+      - gastos
+      - utilidad
+      properties:
+        ingresos:
+          type: number
+        gastos:
+          type: number
+        utilidad:
+          type: number
     FacturaDto:
       title: FacturaDto
       type: object
@@ -1758,6 +2170,47 @@ components:
         version:
           type: integer
           format: int32
+    LineaAsientoDto:
+      title: LineaAsientoDto
+      type: object
+      required:
+      - id
+      - cuentaId
+      - codigo
+      - nombre
+      - debe
+      - haber
+      properties:
+        id:
+          type: string
+        cuentaId:
+          type: string
+        codigo:
+          type: string
+        nombre:
+          type: string
+        debe:
+          type: number
+        haber:
+          type: number
+        descripcion:
+          type: string
+    LineaAsientoInputDto:
+      title: LineaAsientoInputDto
+      type: object
+      required:
+      - cuentaId
+      - debe
+      - haber
+      properties:
+        cuentaId:
+          type: string
+        debe:
+          type: number
+        haber:
+          type: number
+        descripcion:
+          type: string
     MovimientoDto:
       title: MovimientoDto
       type: object
@@ -1961,6 +2414,65 @@ components:
           type: string
         referencia:
           type: string
+    PlanCuentaDto:
+      title: PlanCuentaDto
+      type: object
+      required:
+      - id
+      - codigo
+      - nombre
+      - tipo
+      - naturaleza
+      - nivel
+      - activa
+      - version
+      properties:
+        id:
+          type: string
+        codigo:
+          type: string
+        nombre:
+          type: string
+        tipo:
+          type: string
+        naturaleza:
+          type: string
+        nivel:
+          type: integer
+          format: int32
+        padreId:
+          type: string
+        activa:
+          type: boolean
+        version:
+          type: integer
+          format: int32
+    PlanCuentaInputDto:
+      title: PlanCuentaInputDto
+      type: object
+      required:
+      - codigo
+      - nombre
+      - tipo
+      - naturaleza
+      - nivel
+      - activa
+      properties:
+        codigo:
+          type: string
+        nombre:
+          type: string
+        tipo:
+          type: string
+        naturaleza:
+          type: string
+        nivel:
+          type: integer
+          format: int32
+        padreId:
+          type: string
+        activa:
+          type: boolean
     ProductoDto:
       title: ProductoDto
       type: object

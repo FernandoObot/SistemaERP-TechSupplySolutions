@@ -47,7 +47,7 @@ export class Shell {
     { label: 'Compras', icon: 'shopping_cart', route: '/compras' },
     { label: 'Inventario', icon: 'storage', route: '/inventario' },
     { label: 'Ventas', icon: 'point_of_sale', route: '/ventas' },
-    { label: 'Contabilidad', icon: 'account_balance', route: '/dashboard', disabled: true },
+    { label: 'Contabilidad', icon: 'account_balance', route: '/contabilidad' },
     { label: 'Recursos humanos', icon: 'groups', route: '/dashboard', disabled: true },
     { label: 'Reportería', icon: 'bar_chart', route: '/dashboard', disabled: true },
   ];

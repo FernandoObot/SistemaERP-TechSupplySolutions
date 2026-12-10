@@ -2,6 +2,7 @@ package erp.application
 
 import erp.domain.*
 import erp.domain.compras.*
+import erp.domain.contabilidad.*
 import erp.domain.inventario.*
 import erp.domain.maestra.{Almacen, Cliente, Producto, Proveedor}
 import erp.domain.ventas.*
@@ -75,6 +76,13 @@ trait VentasRepository[F[_]]:
   def listCuentasPorCobrar(page: Int, size: Int): F[Page[CuentaPorCobrar]]
   def registrarPago(cuentaId: CuentaCobrarId, input: PagoInput): F[Either[DomainError, Pago]]
 
+/** Puerto de contabilidad (Sprint 7). */
+trait ContabilidadRepository[F[_]]:
+  def listAsientos(page: Int, size: Int): F[Page[Asiento]]
+  def findAsiento(id: AsientoId): F[Option[Asiento]]
+  def crearAsiento(input: AsientoInput): F[Either[DomainError, Asiento]]
+  def balancePrueba(desde: Instant, hasta: Instant): F[List[BalanceRow]]
+
 /** Puerto de autenticación/autorización (C-01). */
 trait AuthPort[F[_]]:
   def currentUser: F[Option[String]]
@@ -100,3 +108,4 @@ type ProductoRepository[F[_]]  = CrudRepository[F, Producto, ProductoId]
 type ProveedorRepository[F[_]] = CrudRepository[F, Proveedor, ProveedorId]
 type AlmacenRepository[F[_]]   = CrudRepository[F, Almacen, AlmacenId]
 type ClienteRepository[F[_]]   = CrudRepository[F, Cliente, ClienteId]
+type PlanCuentaRepository[F[_]] = CrudRepository[F, PlanCuenta, CuentaContableId]

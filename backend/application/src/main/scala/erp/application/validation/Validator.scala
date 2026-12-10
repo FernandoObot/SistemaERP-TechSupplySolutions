@@ -3,6 +3,7 @@ package erp.application.validation
 import cats.data.{NonEmptyChain, Validated, ValidatedNec}
 import cats.syntax.all.*
 import erp.domain.compras.{OrdenCompraInput, RecepcionInput}
+import erp.domain.contabilidad.{AsientoInput, PlanCuentaInput}
 import erp.domain.inventario.{ConteoInput, MovimientoInput, TipoMovimiento}
 import erp.domain.maestra.{AlmacenInput, ClienteInput, ProductoInput, ProveedorInput}
 import erp.domain.ventas.{CotizacionInput, PagoInput}
@@ -180,3 +181,39 @@ object VentasValidator:
       positiveBigDecimal("monto", input.monto),
       nonEmpty("medio", input.medio)
     ).mapN((_, _) => input)
+
+
+object PlanCuentaValidator:
+  import Validator.*
+
+  def validate(input: PlanCuentaInput): Result[PlanCuentaInput] =
+    (
+      nonEmpty("codigo", input.codigo),
+      nonEmpty("nombre", input.nombre),
+      positiveInt("nivel", input.nivel)
+    ).mapN((_, _, _) => input)
+
+object AsientoValidator:
+  import Validator.*
+
+  private def validarLinea(linea: erp.domain.contabilidad.LineaAsientoInput, i: Int) =
+    val lado =
+      if (linea.debe > 0) != (linea.haber > 0) then Validated.valid(())
+      else invalid("REGLA", s"lineas[$i]", "cada línea debe tener solo debe o solo haber")
+    (
+      nonNegative(s"lineas[$i].debe", linea.debe),
+      nonNegative(s"lineas[$i].haber", linea.haber),
+      lado
+    ).mapN((_, _, _) => ())
+
+  def validar(input: AsientoInput): Result[AsientoInput] =
+    val base = nonEmpty("descripcion", input.descripcion)
+    val lineas =
+      if input.lineas.size < 2 then invalid("REQUERIDO", "lineas", "se requieren al menos 2 líneas")
+      else input.lineas.zipWithIndex.traverse { case (l, i) => validarLinea(l, i) }.map(_ => ())
+    val totalDebe = input.lineas.map(_.debe).sum
+    val totalHaber = input.lineas.map(_.haber).sum
+    val cuadre =
+      if totalDebe == totalHaber && totalDebe > 0 then Validated.valid(())
+      else invalid("CUADRE", "lineas", s"debe=$totalDebe, haber=$totalHaber (deben coincidir y ser > 0)")
+    (base, lineas, cuadre).mapN((_, _, _) => input)

@@ -355,6 +355,16 @@ final class ComprasRepositorySkunk(db: DbPool) extends ComprasRepository[IO]:
         _ <- s.execute(insertCuenta)(
           (recepcion.id.value, orden.id.value, orden.proveedorId.value, monto, monto)
         )
+        _ <- AsientoWriter.registrar(
+          s,
+          "COMPRA",
+          orden.folio,
+          s"Recepción OC ${orden.folio}",
+          List(
+            AsientoWriter.Linea("1301", monto, BigDecimal(0), Some("Inventario")),
+            AsientoWriter.Linea("2101", BigDecimal(0), monto, Some("Cuentas por pagar"))
+          )
+        )
         nuevoEstado = if estaCompleta(pendientes, input) then "RECIBIDA" else "PARCIAL"
         _ <- s.execute(updateEstadoOC)((nuevoEstado, orden.id.value))
       yield Right(recepcion.copy(detalles = detalles))

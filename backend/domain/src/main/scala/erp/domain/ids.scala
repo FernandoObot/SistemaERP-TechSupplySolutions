@@ -49,3 +49,11 @@ object CuentaCobrarId:
 final case class PagoId(value: UUID)
 object PagoId:
   def random(): PagoId = PagoId(UUID.randomUUID())
+
+final case class CuentaContableId(value: UUID)
+object CuentaContableId:
+  def random(): CuentaContableId = CuentaContableId(UUID.randomUUID())
+
+final case class AsientoId(value: UUID)
+object AsientoId:
+  def random(): AsientoId = AsientoId(UUID.randomUUID())

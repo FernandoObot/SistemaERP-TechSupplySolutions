@@ -43,15 +43,21 @@ final class InventarioEndpoints(service: InventarioService[IO]):
   private def optInstant(
       value: Option[String],
       field: String,
-      default: Instant
+      default: Instant,
+      finDeDia: Boolean = false
   ): Either[ApiErrors.Failure, Instant] =
     value.map(_.trim).filter(_.nonEmpty) match
       case None => Right(default)
       case Some(v) =>
-        Try(Instant.parse(v)).orElse(
-          Try(LocalDate.parse(v).atStartOfDay(ZoneOffset.UTC).toInstant)
-        ).toEither.left
-          .map(_ => ApiErrors.validation(List(s"$field: fecha inválida ($v), use ISO-8601")))
+        Try(Instant.parse(v)).toOption match
+          case Some(instant) => Right(instant)
+          case None =>
+            Try(LocalDate.parse(v)).toEither.left
+              .map(_ => ApiErrors.validation(List(s"$field: fecha inválida ($v), use ISO-8601")))
+              .map { fecha =>
+                val inicio = fecha.atStartOfDay(ZoneOffset.UTC).toInstant
+                if finDeDia then inicio.plusSeconds(24 * 60 * 60) else inicio
+              }
 
   private def toFailure(e: DomainError): ApiErrors.Failure =
     e match
@@ -173,7 +179,7 @@ final class InventarioEndpoints(service: InventarioService[IO]):
           .atStartOfDay(ZoneOffset.UTC).toInstant
         (for
           d <- optInstant(desde, "desde", inicioMes)
-          h <- optInstant(hasta, "hasta", Instant.now())
+          h <- optInstant(hasta, "hasta", Instant.now(), finDeDia = true)
           alm <- optUuid(almacenId, "almacenId").map(_.map(AlmacenId(_)))
         yield (d, h, alm)) match
           case Left(err) => IO.pure(Left(err))

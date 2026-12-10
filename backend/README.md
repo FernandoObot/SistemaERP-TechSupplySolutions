@@ -55,13 +55,22 @@ sbt "server/run"
 | GET | `/api/v1/facturas` | Lista facturas. |
 | GET | `/api/v1/cuentas-por-cobrar` | Lista cuentas por cobrar. |
 | POST | `/api/v1/cuentas-por-cobrar/{id}/pagos` | Registra un pago. |
+| GET/POST | `/api/v1/plan-cuentas` | Lista / crea cuenta contable. |
+| GET/PUT/DELETE | `/api/v1/plan-cuentas/{id}` | Consulta / actualiza / desactiva. |
+| GET | `/api/v1/asientos` | Lista asientos. |
+| GET | `/api/v1/asientos/{id}` | Asiento con líneas. |
+| POST | `/api/v1/asientos` | Asiento manual. |
+| GET | `/api/v1/contabilidad/balance-prueba` | Balance de prueba. |
+| GET | `/api/v1/contabilidad/estado-resultados` | Estado de resultados. |
+| GET | `/api/v1/contabilidad/balance-general` | Balance general. |
 | GET | `/docs` | Swagger UI. |
 | GET | `/docs/docs.yaml` | OpenAPI generado. |
 
 ## Módulos
 
 - `domain`: modelo y reglas puras (Producto, Proveedor, Almacén, Cliente, OrdenCompra,
-  Recepción, Movimiento, Stock, Alerta, Conteo, Cotizacion, OrdenVenta, Factura).
+  Recepción, Movimiento, Stock, Alerta, Conteo, Cotizacion, OrdenVenta, Factura,
+  PlanCuenta, Asiento, LineaAsiento).
 - `application`: puertos, validación y casos de uso.
 - `adapters`: HTTP (Tapir/http4s) y persistencia (Skunk).
 - `infrastructure`: configuración de entorno.

@@ -654,6 +654,17 @@ final class VentasRepositorySkunk(db: DbPool) extends VentasRepository[IO]:
                     )
                   )
                   _ <- s.execute(sumarSaldoCliente)((factura.total, ov.clienteId.value))
+                  _ <- AsientoWriter.registrar(
+                    s,
+                    "VENTA",
+                    factura.folio,
+                    s"Factura ${factura.folio}",
+                    List(
+                      AsientoWriter.Linea("1201", factura.total, BigDecimal(0), Some("Cuentas por cobrar")),
+                      AsientoWriter.Linea("4101", BigDecimal(0), factura.subtotal, Some("Ingresos por ventas")),
+                      AsientoWriter.Linea("2102", BigDecimal(0), factura.impuestos, Some("IVA por pagar"))
+                    )
+                  )
                   _ <- s.execute(updateEstadoOrden)(("FACTURADA", ov.id.value))
                 yield Right(factura)
           yield result
@@ -685,6 +696,16 @@ final class VentasRepositorySkunk(db: DbPool) extends VentasRepository[IO]:
             pago <- s.unique(insertPago)((cuenta.id.value, input.monto, input.medio, input.referencia))
             _ <- s.execute(updateCuenta)((nuevoSaldo, nuevoEstado, cuenta.id.value))
             _ <- s.execute(restarSaldoCliente)((input.monto, cuenta.clienteId.value))
+            _ <- AsientoWriter.registrar(
+              s,
+              "PAGO",
+              s"PAGO-${pago.id}",
+              s"Pago de cuenta por cobrar ${cuenta.id.value}",
+              List(
+                AsientoWriter.Linea("1102", input.monto, BigDecimal(0), Some("Bancos")),
+                AsientoWriter.Linea("1201", BigDecimal(0), input.monto, Some("Cuentas por cobrar"))
+              )
+            )
           yield Right(pago)
       }
     }

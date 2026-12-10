@@ -3,6 +3,7 @@ package erp.server
 import cats.effect.IO
 import erp.adapters.http.*
 import erp.application.compras.ComprasService
+import erp.application.contabilidad.{ContabilidadService, PlanCuentaService}
 import erp.application.inventario.InventarioService
 import erp.application.maestra.{AlmacenService, ClienteService, ProductoService, ProveedorService}
 import erp.application.ventas.VentasService
@@ -26,7 +27,9 @@ object GenerateOpenApi:
           ComprasEndpoints(ComprasService[IO](null)).all ++
           InventarioEndpoints(InventarioService[IO](null)).all ++
           ClienteEndpoints(ClienteService[IO](null)).all ++
-          VentasEndpoints(VentasService[IO](null)).all).map(_.endpoint)
+          VentasEndpoints(VentasService[IO](null)).all ++
+          PlanCuentaEndpoints(PlanCuentaService[IO](null)).all ++
+          ContabilidadEndpoints(ContabilidadService[IO](null)).all).map(_.endpoint)
 
     val yaml = OpenAPIDocsInterpreter()
       .toOpenAPI(endpoints, "ERP TechSupply Solutions", "0.3.0")
