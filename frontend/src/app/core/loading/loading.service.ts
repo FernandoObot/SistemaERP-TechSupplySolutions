@@ -1,5 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
 
+const MINIMO_VISIBLE_MS = 300;
+
 @Injectable({ providedIn: 'root' })
 export class LoadingService {
   private readonly pendientes = signal(0);
@@ -10,6 +12,7 @@ export class LoadingService {
   }
 
   terminar(): void {
-    this.pendientes.update((n) => Math.max(0, n - 1));
+    // Mantiene la barra visible un mínimo para que no parpadee en peticiones rápidas.
+    setTimeout(() => this.pendientes.update((n) => Math.max(0, n - 1)), MINIMO_VISIBLE_MS);
   }
 }

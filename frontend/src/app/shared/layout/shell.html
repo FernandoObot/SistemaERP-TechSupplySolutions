@@ -1,8 +1,4 @@
 <mat-sidenav-container class="shell">
-  @if (loading.activo()) {
-    <mat-progress-bar mode="indeterminate" class="global-loading"></mat-progress-bar>
-  }
-
   <mat-sidenav mode="side" opened class="sidenav">
     <div class="brand">
       <mat-icon>precision_manufacturing</mat-icon>
@@ -37,6 +33,9 @@
       <button mat-icon-button aria-label="Cerrar sesión" (click)="logout()">
         <mat-icon>logout</mat-icon>
       </button>
+      @if (loading.activo()) {
+        <mat-progress-bar mode="indeterminate" class="toolbar-loading"></mat-progress-bar>
+      }
     </mat-toolbar>
 
     <main class="content">

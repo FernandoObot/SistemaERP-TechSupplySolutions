@@ -2,12 +2,12 @@
   height: 100vh;
 }
 
-.global-loading {
-  position: fixed;
-  top: 0;
+.toolbar-loading {
+  position: absolute;
   left: 0;
   right: 0;
-  z-index: 1000;
+  bottom: 0;
+  height: 4px;
 }
 
 .sidenav {
