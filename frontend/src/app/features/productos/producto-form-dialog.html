@@ -12,14 +12,26 @@
       <input matInput formControlName="nombre" />
     </mat-form-field>
 
-    <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Categoría</mat-label>
-      <input matInput formControlName="categoria" />
+      <input matInput formControlName="categoria" [matAutocomplete]="categoriaAuto" />
+      <mat-autocomplete #categoriaAuto="matAutocomplete">
+        @for (c of categorias; track c) {
+          <mat-option [value]="c">{{ c }}</mat-option>
+        }
+      </mat-autocomplete>
+      <mat-hint>Elige o escribe</mat-hint>
     </mat-form-field>
 
-    <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Línea</mat-label>
-      <input matInput formControlName="linea" />
+      <input matInput formControlName="linea" [matAutocomplete]="lineaAuto" />
+      <mat-autocomplete #lineaAuto="matAutocomplete">
+        @for (l of lineas; track l) {
+          <mat-option [value]="l">{{ l }}</mat-option>
+        }
+      </mat-autocomplete>
+      <mat-hint>Elige o escribe</mat-hint>
     </mat-form-field>
 
     <mat-form-field appearance="outline">

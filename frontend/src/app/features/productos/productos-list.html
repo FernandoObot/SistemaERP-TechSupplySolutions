@@ -21,12 +21,6 @@
       <mat-spinner diameter="36"></mat-spinner>
       <span>Cargando productos…</span>
     </div>
-  } @else if (error()) {
-    <mat-card appearance="outlined">
-      <mat-card-content>
-        <p class="error">{{ error() }}</p>
-      </mat-card-content>
-    </mat-card>
   } @else if (productos().length === 0) {
     <mat-card appearance="outlined">
       <mat-card-content>

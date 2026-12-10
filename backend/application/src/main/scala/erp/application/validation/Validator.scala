@@ -5,7 +5,8 @@ import cats.syntax.all.*
 import erp.domain.compras.{OrdenCompraInput, RecepcionInput}
 import erp.domain.contabilidad.{AsientoInput, PlanCuentaInput}
 import erp.domain.inventario.{ConteoInput, MovimientoInput, TipoMovimiento}
-import erp.domain.maestra.{AlmacenInput, ClienteInput, ProductoInput, ProveedorInput}
+import erp.domain.maestra.{AlmacenInput, ClienteInput, EmpleadoInput, ProductoInput, ProveedorInput}
+import erp.domain.rrhh.NominaInput
 import erp.domain.ventas.{CotizacionInput, PagoInput}
 
 final case class ValidationError(code: String, field: String, message: String)
@@ -217,3 +218,33 @@ object AsientoValidator:
       if totalDebe == totalHaber && totalDebe > 0 then Validated.valid(())
       else invalid("CUADRE", "lineas", s"debe=$totalDebe, haber=$totalHaber (deben coincidir y ser > 0)")
     (base, lineas, cuadre).mapN((_, _, _) => input)
+
+
+object EmpleadoValidator:
+  import Validator.*
+
+  private def validarEmail(value: Option[String]): Result[Option[String]] =
+    value.map(_.trim).filter(_.nonEmpty) match
+      case None => Validated.valid(None)
+      case Some(email) =>
+        if email.contains("@") && email.contains(".") then Validated.valid(Some(email))
+        else invalid("FORMATO", "email", "no es un correo válido")
+
+  def validate(input: EmpleadoInput): Result[EmpleadoInput] =
+    (
+      nonEmpty("nombre", input.nombre),
+      nonEmpty("puesto", input.puesto),
+      nonEmpty("departamento", input.departamento),
+      positiveBigDecimal("salario", input.salario),
+      validarEmail(input.email)
+    ).mapN((_, _, _, _, _) => input)
+
+object NominaValidator:
+  import Validator.*
+
+  private val formatoPeriodo = "^\\d{4}-(0[1-9]|1[0-2])$".r
+
+  def validar(input: NominaInput): Result[NominaInput] =
+    formatoPeriodo.matches(input.periodo.trim) match
+      case true  => Validated.valid(input)
+      case false => invalid("FORMATO", "periodo", "use el formato YYYY-MM")

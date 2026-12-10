@@ -23,9 +23,15 @@
         <mat-label>Teléfono</mat-label>
         <input matInput formControlName="telefono" />
       </mat-form-field>
-      <mat-form-field appearance="outline">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Zona de entrega</mat-label>
-        <input matInput formControlName="zonaEntrega" />
+        <input matInput formControlName="zonaEntrega" [matAutocomplete]="zonaAuto" />
+        <mat-autocomplete #zonaAuto="matAutocomplete">
+          @for (z of zonas; track z) {
+            <mat-option [value]="z">{{ z }}</mat-option>
+          }
+        </mat-autocomplete>
+        <mat-hint>Elige o escribe</mat-hint>
       </mat-form-field>
     </div>
 

@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -11,6 +12,7 @@ import { Cliente, ClienteInput } from './cliente.model';
   selector: 'app-cliente-form-dialog',
   imports: [
     ReactiveFormsModule,
+    MatAutocompleteModule,
     MatButtonModule,
     MatCheckboxModule,
     MatDialogModule,
@@ -24,6 +26,15 @@ export class ClienteFormDialog {
   private readonly fb = inject(FormBuilder);
   private readonly dialogRef = inject(MatDialogRef<ClienteFormDialog>);
   protected readonly data = inject<Cliente | null>(MAT_DIALOG_DATA);
+
+  protected readonly zonas = [
+    'Norte',
+    'Sur',
+    'Centro',
+    'Oriente',
+    'Occidente',
+    'Metropolitana',
+  ];
 
   protected readonly form = this.fb.nonNullable.group({
     nombre: [this.data?.nombre ?? '', [Validators.required]],

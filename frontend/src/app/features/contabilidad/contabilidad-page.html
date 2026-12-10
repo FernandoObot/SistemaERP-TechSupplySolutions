@@ -16,10 +16,6 @@
     </div>
   </header>
 
-  @if (error()) {
-    <mat-card appearance="outlined"><mat-card-content><p class="error">{{ error() }}</p></mat-card-content></mat-card>
-  }
-
   <mat-tab-group>
     <mat-tab label="Plan de cuentas">
       @if (planCuentas().length === 0) {

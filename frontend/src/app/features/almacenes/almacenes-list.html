@@ -15,8 +15,6 @@
       <mat-spinner diameter="36"></mat-spinner>
       <span>Cargando almacenes…</span>
     </div>
-  } @else if (error()) {
-    <mat-card appearance="outlined"><mat-card-content><p class="error">{{ error() }}</p></mat-card-content></mat-card>
   } @else {
     <mat-card appearance="outlined">
       <table mat-table [dataSource]="almacenes()" class="table">

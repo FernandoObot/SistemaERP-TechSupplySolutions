@@ -63,6 +63,17 @@ sbt "server/run"
 | GET | `/api/v1/contabilidad/balance-prueba` | Balance de prueba. |
 | GET | `/api/v1/contabilidad/estado-resultados` | Estado de resultados. |
 | GET | `/api/v1/contabilidad/balance-general` | Balance general. |
+| GET | `/api/v1/reportes/dashboard` | KPIs del dashboard. |
+| GET | `/api/v1/reportes/ventas-por-cliente` | Ventas por cliente. |
+| GET | `/api/v1/reportes/ventas-por-linea` | Ventas por línea. |
+| GET | `/api/v1/reportes/top-productos` | Productos más vendidos. |
+| GET | `/api/v1/reportes/cartera` | Cartera de cuentas por cobrar. |
+| GET/POST | `/api/v1/empleados` | Lista / crea empleado. |
+| GET/PUT/DELETE | `/api/v1/empleados/{id}` | Consulta / actualiza / desactiva. |
+| GET | `/api/v1/nominas` | Lista nóminas. |
+| GET | `/api/v1/nominas/{id}` | Nómina con detalle. |
+| POST | `/api/v1/nominas` | Genera nómina por periodo. |
+| GET | `/api/v1/rrhh/costo-por-departamento` | Costo de personal por departamento. |
 | GET | `/docs` | Swagger UI. |
 | GET | `/docs/docs.yaml` | OpenAPI generado. |
 

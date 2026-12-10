@@ -1609,6 +1609,369 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiError'
+  /api/v1/reportes/dashboard:
+    get:
+      operationId: getApiV1ReportesDashboard
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardDto'
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/reportes/ventas-por-cliente:
+    get:
+      operationId: getApiV1ReportesVentas-por-cliente
+      parameters:
+      - name: desde
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VentasPorClienteDto'
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/reportes/ventas-por-linea:
+    get:
+      operationId: getApiV1ReportesVentas-por-linea
+      parameters:
+      - name: desde
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VentasPorLineaDto'
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/reportes/top-productos:
+    get:
+      operationId: getApiV1ReportesTop-productos
+      parameters:
+      - name: desde
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TopProductoDto'
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/reportes/cartera:
+    get:
+      operationId: getApiV1ReportesCartera
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CarteraItemDto'
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/empleados:
+    get:
+      operationId: getApiV1Empleados
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          default: 0
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        schema:
+          default: 100
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageDto_A'
+        '400':
+          description: 'Invalid value for: query parameter page, Invalid value for:
+            query parameter size'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    post:
+      operationId: postApiV1Empleados
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmpleadoInputDto'
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmpleadoDto'
+        '400':
+          description: 'Invalid value for: body'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/empleados/{id}:
+    get:
+      operationId: getApiV1EmpleadosId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmpleadoDto'
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    put:
+      operationId: putApiV1EmpleadosId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmpleadoInputDto'
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmpleadoDto'
+        '400':
+          description: 'Invalid value for: body'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      operationId: deleteApiV1EmpleadosId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: ''
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/nominas:
+    get:
+      operationId: getApiV1Nominas
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          default: 0
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        schema:
+          default: 50
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageDto_A'
+        '400':
+          description: 'Invalid value for: query parameter page, Invalid value for:
+            query parameter size'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    post:
+      operationId: postApiV1Nominas
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NominaInputDto'
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NominaDto'
+        '400':
+          description: 'Invalid value for: body'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/nominas/{id}:
+    get:
+      operationId: getApiV1NominasId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NominaDto'
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/rrhh/costo-por-departamento:
+    get:
+      operationId: getApiV1RrhhCosto-por-departamento
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CostoDepartamentoDto'
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
 components:
   schemas:
     AlertaDto:
@@ -1793,6 +2156,32 @@ components:
           type: number
         saldo:
           type: number
+    CarteraItemDto:
+      title: CarteraItemDto
+      type: object
+      required:
+      - factura
+      - cliente
+      - monto
+      - saldo
+      - estado
+      - diasVencido
+      properties:
+        factura:
+          type: string
+        cliente:
+          type: string
+        monto:
+          type: number
+        saldo:
+          type: number
+        vencimiento:
+          type: string
+        estado:
+          type: string
+        diasVencido:
+          type: integer
+          format: int64
     ClienteDto:
       title: ClienteDto
       type: object
@@ -1928,6 +2317,21 @@ components:
       properties:
         almacenId:
           type: string
+    CostoDepartamentoDto:
+      title: CostoDepartamentoDto
+      type: object
+      required:
+      - departamento
+      - empleados
+      - total
+      properties:
+        departamento:
+          type: string
+        empleados:
+          type: integer
+          format: int64
+        total:
+          type: number
     CotizacionDto:
       title: CotizacionDto
       type: object
@@ -2012,6 +2416,61 @@ components:
           type: string
         fechaVencimiento:
           type: string
+    DashboardDto:
+      title: DashboardDto
+      type: object
+      required:
+      - ventasHoy
+      - ventasMes
+      - productosStockBajo
+      - ordenesCompraPendientes
+      - cuentasPorCobrar
+      - facturasMes
+      properties:
+        ventasHoy:
+          type: number
+        ventasMes:
+          type: number
+        productosStockBajo:
+          type: integer
+          format: int64
+        ordenesCompraPendientes:
+          type: integer
+          format: int64
+        cuentasPorCobrar:
+          type: number
+        facturasMes:
+          type: integer
+          format: int64
+    DetalleNominaDto:
+      title: DetalleNominaDto
+      type: object
+      required:
+      - id
+      - empleadoId
+      - nombre
+      - departamento
+      - salarioBase
+      - percepciones
+      - deducciones
+      - neto
+      properties:
+        id:
+          type: string
+        empleadoId:
+          type: string
+        nombre:
+          type: string
+        departamento:
+          type: string
+        salarioBase:
+          type: number
+        percepciones:
+          type: number
+        deducciones:
+          type: number
+        neto:
+          type: number
     DetalleOCDto:
       title: DetalleOCDto
       type: object
@@ -2120,6 +2579,57 @@ components:
           type: number
         descuento:
           type: number
+    EmpleadoDto:
+      title: EmpleadoDto
+      type: object
+      required:
+      - id
+      - nombre
+      - puesto
+      - departamento
+      - salario
+      - activo
+      - version
+      properties:
+        id:
+          type: string
+        nombre:
+          type: string
+        email:
+          type: string
+        puesto:
+          type: string
+        departamento:
+          type: string
+        salario:
+          type: number
+        activo:
+          type: boolean
+        version:
+          type: integer
+          format: int32
+    EmpleadoInputDto:
+      title: EmpleadoInputDto
+      type: object
+      required:
+      - nombre
+      - puesto
+      - departamento
+      - salario
+      - activo
+      properties:
+        nombre:
+          type: string
+        email:
+          type: string
+        puesto:
+          type: string
+        departamento:
+          type: string
+        salario:
+          type: number
+        activo:
+          type: boolean
     EstadoResultadosDto:
       title: EstadoResultadosDto
       type: object
@@ -2262,6 +2772,38 @@ components:
         referencia:
           type: string
         motivo:
+          type: string
+    NominaDto:
+      title: NominaDto
+      type: object
+      required:
+      - id
+      - periodo
+      - fecha
+      - total
+      - estado
+      properties:
+        id:
+          type: string
+        periodo:
+          type: string
+        fecha:
+          type: string
+        total:
+          type: number
+        estado:
+          type: string
+        detalles:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetalleNominaDto'
+    NominaInputDto:
+      title: NominaInputDto
+      type: object
+      required:
+      - periodo
+      properties:
+        periodo:
           type: string
     OrdenCompraDto:
       title: OrdenCompraDto
@@ -2706,3 +3248,57 @@ components:
           type: boolean
         actualizadoEn:
           type: string
+    TopProductoDto:
+      title: TopProductoDto
+      type: object
+      required:
+      - productoId
+      - sku
+      - nombre
+      - cantidad
+      - total
+      properties:
+        productoId:
+          type: string
+        sku:
+          type: string
+        nombre:
+          type: string
+        cantidad:
+          type: integer
+          format: int64
+        total:
+          type: number
+    VentasPorClienteDto:
+      title: VentasPorClienteDto
+      type: object
+      required:
+      - clienteId
+      - cliente
+      - facturas
+      - total
+      properties:
+        clienteId:
+          type: string
+        cliente:
+          type: string
+        facturas:
+          type: integer
+          format: int64
+        total:
+          type: number
+    VentasPorLineaDto:
+      title: VentasPorLineaDto
+      type: object
+      required:
+      - linea
+      - cantidad
+      - total
+      properties:
+        linea:
+          type: string
+        cantidad:
+          type: integer
+          format: int64
+        total:
+          type: number

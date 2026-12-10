@@ -5,7 +5,9 @@ import erp.adapters.http.*
 import erp.application.compras.ComprasService
 import erp.application.contabilidad.{ContabilidadService, PlanCuentaService}
 import erp.application.inventario.InventarioService
-import erp.application.maestra.{AlmacenService, ClienteService, ProductoService, ProveedorService}
+import erp.application.maestra.{AlmacenService, ClienteService, EmpleadoService, ProductoService, ProveedorService}
+import erp.application.reporteria.ReporteriaService
+import erp.application.rrhh.RrhhService
 import erp.application.ventas.VentasService
 import sttp.apispec.openapi.circe.yaml.*
 import sttp.tapir.docs.openapi.OpenAPIDocsInterpreter
@@ -29,7 +31,10 @@ object GenerateOpenApi:
           ClienteEndpoints(ClienteService[IO](null)).all ++
           VentasEndpoints(VentasService[IO](null)).all ++
           PlanCuentaEndpoints(PlanCuentaService[IO](null)).all ++
-          ContabilidadEndpoints(ContabilidadService[IO](null)).all).map(_.endpoint)
+          ContabilidadEndpoints(ContabilidadService[IO](null)).all ++
+          ReporteriaEndpoints(ReporteriaService[IO](null)).all ++
+          EmpleadoEndpoints(EmpleadoService[IO](null)).all ++
+          RrhhEndpoints(RrhhService[IO](null)).all).map(_.endpoint)
 
     val yaml = OpenAPIDocsInterpreter()
       .toOpenAPI(endpoints, "ERP TechSupply Solutions", "0.3.0")

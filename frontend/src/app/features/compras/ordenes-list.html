@@ -15,8 +15,6 @@
       <mat-spinner diameter="36"></mat-spinner>
       <span>Cargando órdenes…</span>
     </div>
-  } @else if (error()) {
-    <mat-card appearance="outlined"><mat-card-content><p class="error">{{ error() }}</p></mat-card-content></mat-card>
   } @else if (ordenes().length === 0) {
     <mat-card appearance="outlined">
       <mat-card-content><p>No hay órdenes de compra. Crea la primera con “Nueva orden”.</p></mat-card-content>

@@ -7,10 +7,6 @@
     <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
   </header>
 
-  @if (error()) {
-    <mat-card appearance="outlined"><mat-card-content><p class="error">{{ error() }}</p></mat-card-content></mat-card>
-  }
-
   <form [formGroup]="form" (ngSubmit)="guardar()" class="form">
     <mat-card appearance="outlined">
       <mat-card-content class="cabecera">

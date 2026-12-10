@@ -1,11 +1,17 @@
 <section class="dashboard">
   <header>
-    <h1>Panel general</h1>
-    <p>Resumen operativo de TechSupply Solutions.</p>
+    <div>
+      <h1>Panel general</h1>
+      <p>Resumen operativo de TechSupply Solutions en tiempo real.</p>
+    </div>
+    <button mat-stroked-button routerLink="/reporteria">
+      <mat-icon>bar_chart</mat-icon>
+      Ver reportes
+    </button>
   </header>
 
   <div class="grid">
-    @for (metric of metrics; track metric.label) {
+    @for (metric of metrics(); track metric.label) {
       <mat-card appearance="outlined" class="metric">
         <mat-card-content>
           <div class="metric-top">
@@ -18,16 +24,4 @@
       </mat-card>
     }
   </div>
-
-  <mat-card appearance="outlined" class="notice">
-    <mat-card-content>
-      <h2>Sprint 0 — base del proyecto</h2>
-      <p>
-        Este panel es el esqueleto de la Fase 3. La API expone el contrato de
-        <strong>Productos</strong> en <code>/api/v1/productos</code> y la documentación
-        OpenAPI en <code>/docs</code>. En el Sprint 1 se conecta la base de datos
-        Supabase y se completa la Gestión Maestra.
-      </p>
-    </mat-card-content>
-  </mat-card>
 </section>

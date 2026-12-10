@@ -57,3 +57,7 @@ object CuentaContableId:
 final case class AsientoId(value: UUID)
 object AsientoId:
   def random(): AsientoId = AsientoId(UUID.randomUUID())
+
+final case class NominaId(value: UUID)
+object NominaId:
+  def random(): NominaId = NominaId(UUID.randomUUID())

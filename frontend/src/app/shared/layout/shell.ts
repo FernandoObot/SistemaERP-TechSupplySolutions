@@ -48,8 +48,8 @@ export class Shell {
     { label: 'Inventario', icon: 'storage', route: '/inventario' },
     { label: 'Ventas', icon: 'point_of_sale', route: '/ventas' },
     { label: 'Contabilidad', icon: 'account_balance', route: '/contabilidad' },
-    { label: 'Recursos humanos', icon: 'groups', route: '/dashboard', disabled: true },
-    { label: 'Reportería', icon: 'bar_chart', route: '/dashboard', disabled: true },
+    { label: 'Recursos humanos', icon: 'groups', route: '/rrhh' },
+    { label: 'Reportería', icon: 'bar_chart', route: '/reporteria' },
   ];
 
   logout(): void {

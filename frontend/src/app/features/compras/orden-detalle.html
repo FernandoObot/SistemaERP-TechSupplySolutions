@@ -3,8 +3,6 @@
     <mat-spinner diameter="36"></mat-spinner>
     <span>Cargando orden…</span>
   </div>
-} @else if (error()) {
-  <mat-card appearance="outlined"><mat-card-content><p class="error">{{ error() }}</p></mat-card-content></mat-card>
 } @else if (orden(); as oc) {
   <section class="page">
     <header>

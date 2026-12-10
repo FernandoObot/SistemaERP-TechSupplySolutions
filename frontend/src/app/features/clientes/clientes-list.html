@@ -16,8 +16,6 @@
       <mat-spinner diameter="36"></mat-spinner>
       <span>Cargando clientes…</span>
     </div>
-  } @else if (error()) {
-    <mat-card appearance="outlined"><mat-card-content><p class="error">{{ error() }}</p></mat-card-content></mat-card>
   } @else if (clientes().length === 0) {
     <mat-card appearance="outlined">
       <mat-card-content><p>No hay clientes todavía. Crea el primero con “Nuevo cliente”.</p></mat-card-content>

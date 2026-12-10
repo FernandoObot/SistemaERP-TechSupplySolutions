@@ -4,7 +4,9 @@ import erp.domain.*
 import erp.domain.compras.*
 import erp.domain.contabilidad.*
 import erp.domain.inventario.*
-import erp.domain.maestra.{Almacen, Cliente, Producto, Proveedor}
+import erp.domain.maestra.{Almacen, Cliente, Empleado, Producto, Proveedor}
+import erp.domain.reporteria.*
+import erp.domain.rrhh.*
 import erp.domain.ventas.*
 
 import java.time.Instant
@@ -83,6 +85,21 @@ trait ContabilidadRepository[F[_]]:
   def crearAsiento(input: AsientoInput): F[Either[DomainError, Asiento]]
   def balancePrueba(desde: Instant, hasta: Instant): F[List[BalanceRow]]
 
+/** Puerto de reportería (Sprint 9). */
+trait ReporteriaRepository[F[_]]:
+  def dashboard: F[DashboardResumen]
+  def ventasPorCliente(desde: Instant, hasta: Instant): F[List[VentasPorCliente]]
+  def ventasPorLinea(desde: Instant, hasta: Instant): F[List[VentasPorLinea]]
+  def topProductos(desde: Instant, hasta: Instant): F[List[TopProducto]]
+  def cartera: F[List[CarteraItem]]
+
+/** Puerto de RRHH (Sprint 9). */
+trait RrhhRepository[F[_]]:
+  def listNominas(page: Int, size: Int): F[Page[Nomina]]
+  def findNomina(id: NominaId): F[Option[Nomina]]
+  def generarNomina(periodo: String): F[Either[DomainError, Nomina]]
+  def costoPorDepartamento: F[List[CostoDepartamento]]
+
 /** Puerto de autenticación/autorización (C-01). */
 trait AuthPort[F[_]]:
   def currentUser: F[Option[String]]
@@ -109,3 +126,4 @@ type ProveedorRepository[F[_]] = CrudRepository[F, Proveedor, ProveedorId]
 type AlmacenRepository[F[_]]   = CrudRepository[F, Almacen, AlmacenId]
 type ClienteRepository[F[_]]   = CrudRepository[F, Cliente, ClienteId]
 type PlanCuentaRepository[F[_]] = CrudRepository[F, PlanCuenta, CuentaContableId]
+type EmpleadoRepository[F[_]] = CrudRepository[F, Empleado, EmpleadoId]

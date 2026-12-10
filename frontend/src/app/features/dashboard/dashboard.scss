@@ -5,6 +5,11 @@
 }
 
 header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+
   h1 {
     margin: 0 0 4px;
   }
@@ -13,6 +18,10 @@ header {
     margin: 0;
     color: var(--mat-sys-on-surface-variant);
   }
+}
+
+.error {
+  color: var(--mat-sys-error);
 }
 
 .grid {

@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -18,6 +19,7 @@ export interface ProductoDialogData {
   selector: 'app-producto-form-dialog',
   imports: [
     ReactiveFormsModule,
+    MatAutocompleteModule,
     MatButtonModule,
     MatCheckboxModule,
     MatDialogModule,
@@ -33,6 +35,25 @@ export class ProductoFormDialog {
   private readonly dialogRef = inject(MatDialogRef<ProductoFormDialog>);
   protected readonly data = inject<ProductoDialogData>(MAT_DIALOG_DATA);
   protected readonly producto = this.data.producto;
+
+  protected readonly categorias = [
+    'Cables',
+    'Componentes',
+    'Periféricos',
+    'Almacenamiento',
+    'Redes',
+    'Energía',
+    'Accesorios',
+  ];
+
+  protected readonly lineas = [
+    'Cómputo',
+    'Electrónica',
+    'Redes',
+    'Accesorios',
+    'Suministros',
+  ];
+
 
   protected readonly form = this.fb.nonNullable.group({
     sku: [this.producto?.sku ?? '', [Validators.required]],

@@ -4,7 +4,9 @@ import cats.effect.IO
 import erp.application.compras.ComprasService
 import erp.application.contabilidad.{ContabilidadService, PlanCuentaService}
 import erp.application.inventario.InventarioService
-import erp.application.maestra.{AlmacenService, ClienteService, ProductoService, ProveedorService}
+import erp.application.maestra.{AlmacenService, ClienteService, EmpleadoService, ProductoService, ProveedorService}
+import erp.application.reporteria.ReporteriaService
+import erp.application.rrhh.RrhhService
 import erp.application.ventas.VentasService
 import org.http4s.HttpApp
 import org.http4s.implicits.*
@@ -22,7 +24,10 @@ final class HttpApi(
     clienteService: ClienteService[IO],
     ventasService: VentasService[IO],
     planCuentaService: PlanCuentaService[IO],
-    contabilidadService: ContabilidadService[IO]
+    contabilidadService: ContabilidadService[IO],
+    reporteriaService: ReporteriaService[IO],
+    empleadoService: EmpleadoService[IO],
+    rrhhService: RrhhService[IO]
 ):
 
   private val endpoints: List[ServerEndpoint[Any, IO]] =
@@ -35,7 +40,10 @@ final class HttpApi(
         ClienteEndpoints(clienteService).all ++
         VentasEndpoints(ventasService).all ++
         PlanCuentaEndpoints(planCuentaService).all ++
-        ContabilidadEndpoints(contabilidadService).all)
+        ContabilidadEndpoints(contabilidadService).all ++
+        ReporteriaEndpoints(reporteriaService).all ++
+        EmpleadoEndpoints(empleadoService).all ++
+        RrhhEndpoints(rrhhService).all)
 
   private val swaggerEndpoints =
     SwaggerInterpreter()

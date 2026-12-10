@@ -20,9 +20,6 @@
   @if (mensaje()) {
     <mat-card appearance="outlined"><mat-card-content><p class="ok">{{ mensaje() }}</p></mat-card-content></mat-card>
   }
-  @if (error()) {
-    <mat-card appearance="outlined"><mat-card-content><p class="error">{{ error() }}</p></mat-card-content></mat-card>
-  }
 
   <mat-tab-group>
     <mat-tab label="Cotizaciones">

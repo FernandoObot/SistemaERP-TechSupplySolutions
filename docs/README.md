@@ -32,7 +32,9 @@ docs/
     ├── sprint-1-2.md            # Maestra + Compras sobre Supabase
     ├── sprint-3-4.md            # Inventario: movimientos, alertas, conteos y ABC
     ├── sprint-5-6.md            # Ventas: clientes, cotizaciones, OV, facturas y cobranza
-    └── sprint-7-8.md            # Contabilidad: plan de cuentas, asientos y reportes
+    ├── sprint-7-8.md            # Contabilidad: plan de cuentas, asientos y reportes
+    ├── sprint-9-10.md           # Reportería: dashboard y reportes con export CSV
+    └── sprint-11-rrhh.md        # RRHH: empleados, nómina y costo por departamento
 ```
 
 ## Stack decidido

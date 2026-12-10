@@ -9,6 +9,8 @@ import { Dashboard } from './features/dashboard/dashboard';
 import { InventarioPage } from './features/inventario/inventario-page';
 import { Login } from './features/login/login';
 import { ProductosList } from './features/productos/productos-list';
+import { ReporteriaPage } from './features/reporteria/reporteria-page';
+import { RrhhPage } from './features/rrhh/rrhh-page';
 import { ProveedoresList } from './features/proveedores/proveedores-list';
 import { VentasPage } from './features/ventas/ventas-page';
 import { Shell } from './shared/layout/shell';
@@ -31,6 +33,8 @@ export const routes: Routes = [
       { path: 'inventario', component: InventarioPage },
       { path: 'ventas', component: VentasPage },
       { path: 'contabilidad', component: ContabilidadPage },
+      { path: 'reporteria', component: ReporteriaPage },
+      { path: 'rrhh', component: RrhhPage },
     ],
   },
   { path: '**', redirectTo: '' },

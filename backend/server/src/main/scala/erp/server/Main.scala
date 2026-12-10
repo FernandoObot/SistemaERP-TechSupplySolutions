@@ -9,16 +9,21 @@ import erp.adapters.persistence.{
   ContabilidadRepositorySkunk,
   DbConfig,
   DbPool,
+  EmpleadoRepositorySkunk,
   InventarioRepositorySkunk,
   PlanCuentaRepositorySkunk,
   ProductoRepository,
   ProveedorRepository,
+  ReporteriaRepositorySkunk,
+  RrhhRepositorySkunk,
   VentasRepositorySkunk
 }
 import erp.application.compras.ComprasService
 import erp.application.contabilidad.{ContabilidadService, PlanCuentaService}
 import erp.application.inventario.InventarioService
-import erp.application.maestra.{AlmacenService, ClienteService, ProductoService, ProveedorService}
+import erp.application.maestra.{AlmacenService, ClienteService, EmpleadoService, ProductoService, ProveedorService}
+import erp.application.reporteria.ReporteriaService
+import erp.application.rrhh.RrhhService
 import erp.application.ventas.VentasService
 import erp.infrastructure.AppConfig
 import org.http4s.ember.server.EmberServerBuilder
@@ -41,7 +46,10 @@ object Main extends IOApp.Simple:
             ClienteService(ClienteRepositorySkunk(db)),
             VentasService(VentasRepositorySkunk(db)),
             PlanCuentaService(PlanCuentaRepositorySkunk(db)),
-            ContabilidadService(ContabilidadRepositorySkunk(db))
+            ContabilidadService(ContabilidadRepositorySkunk(db)),
+            ReporteriaService(ReporteriaRepositorySkunk(db)),
+            EmpleadoService(EmpleadoRepositorySkunk(db)),
+            RrhhService(RrhhRepositorySkunk(db))
           )
           EmberServerBuilder
             .default[IO]

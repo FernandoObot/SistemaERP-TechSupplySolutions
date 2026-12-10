@@ -26,12 +26,6 @@
     </mat-card>
   }
 
-  @if (error()) {
-    <mat-card appearance="outlined">
-      <mat-card-content><p class="error">{{ error() }}</p></mat-card-content>
-    </mat-card>
-  }
-
   <mat-tab-group [selectedIndex]="tab()" (selectedIndexChange)="tab.set($event)">
     <mat-tab label="Stock">
       <div class="filters">
