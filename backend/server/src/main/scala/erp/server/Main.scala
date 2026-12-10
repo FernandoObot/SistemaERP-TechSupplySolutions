@@ -7,10 +7,12 @@ import erp.adapters.persistence.{
   ComprasRepositorySkunk,
   DbConfig,
   DbPool,
+  InventarioRepositorySkunk,
   ProductoRepository,
   ProveedorRepository
 }
 import erp.application.compras.ComprasService
+import erp.application.inventario.InventarioService
 import erp.application.maestra.{AlmacenService, ProductoService, ProveedorService}
 import erp.infrastructure.AppConfig
 import org.http4s.ember.server.EmberServerBuilder
@@ -28,7 +30,8 @@ object Main extends IOApp.Simple:
             ProductoService(ProductoRepository(db)),
             ProveedorService(ProveedorRepository(db)),
             AlmacenService(AlmacenRepository(db)),
-            ComprasService(ComprasRepositorySkunk(db))
+            ComprasService(ComprasRepositorySkunk(db)),
+            InventarioService(InventarioRepositorySkunk(db))
           )
           EmberServerBuilder
             .default[IO]

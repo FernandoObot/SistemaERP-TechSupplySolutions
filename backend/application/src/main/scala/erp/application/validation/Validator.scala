@@ -3,6 +3,7 @@ package erp.application.validation
 import cats.data.{NonEmptyChain, Validated, ValidatedNec}
 import cats.syntax.all.*
 import erp.domain.compras.{OrdenCompraInput, RecepcionInput}
+import erp.domain.inventario.{ConteoInput, MovimientoInput, TipoMovimiento}
 import erp.domain.maestra.{AlmacenInput, ProductoInput, ProveedorInput}
 
 final case class ValidationError(code: String, field: String, message: String)
@@ -28,6 +29,10 @@ object Validator:
   def positiveInt(field: String, value: Int): Result[Int] =
     if value > 0 then Validated.valid(value)
     else invalid("RANGO", field, "debe ser mayor que 0")
+
+  def nonZeroInt(field: String, value: Int): Result[Int] =
+    if value != 0 then Validated.valid(value)
+    else invalid("RANGO", field, "no puede ser 0")
 
   def inRange(field: String, value: Int, min: Int, max: Int): Result[Int] =
     if value >= min && value <= max then Validated.valid(value)
@@ -90,5 +95,32 @@ object ComprasValidator:
       input.detalles.zipWithIndex
         .traverse { case (d, i) =>
           positiveInt(s"detalles[$i].cantidadRecibida", d.cantidadRecibida).map(_ => ())
+        }
+        .map(_ => input)
+
+object InventarioValidator:
+  import Validator.*
+
+  def validarMovimiento(input: MovimientoInput): Result[MovimientoInput] =
+    val cantidad =
+      input.tipo match
+        case TipoMovimiento.Ajuste => nonZeroInt("cantidad", input.cantidad)
+        case _                     => positiveInt("cantidad", input.cantidad)
+    val motivo =
+      input.tipo match
+        case TipoMovimiento.Ajuste =>
+          input.motivo.filter(_.trim.nonEmpty) match
+            case Some(_) => Validated.valid(input)
+            case None    => invalid("REQUERIDO", "motivo", "es obligatorio para un ajuste")
+        case _ => Validated.valid(input)
+    (cantidad, motivo).mapN((_, _) => input)
+
+  def validarConteo(input: ConteoInput): Result[ConteoInput] =
+    if input.items.isEmpty then
+      invalid("REQUERIDO", "items", "el conteo debe incluir al menos un producto")
+    else
+      input.items.zipWithIndex
+        .traverse { case (item, i) =>
+          nonNegativeInt(s"items[$i].cantidadFisica", item.cantidadFisica).map(_ => ())
         }
         .map(_ => input)

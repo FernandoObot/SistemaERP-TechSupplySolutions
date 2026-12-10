@@ -2,7 +2,11 @@ package erp.application
 
 import erp.domain.*
 import erp.domain.compras.*
+import erp.domain.inventario.*
 import erp.domain.maestra.{Almacen, Producto, Proveedor}
+
+import java.time.Instant
+import java.util.UUID
 
 final case class Page[A](items: List[A], page: Int, size: Int, total: Long):
   def totalPages: Int =
@@ -26,6 +30,35 @@ trait ComprasRepository[F[_]]:
   def listOrdenes(page: Int, size: Int): F[Page[OrdenCompra]]
   def recibir(id: OrdenCompraId, input: RecepcionInput): F[Either[DomainError, Recepcion]]
   def listRecepciones(id: OrdenCompraId): F[List[Recepcion]]
+
+/** Puerto de inventario (Sprint 3). */
+trait InventarioRepository[F[_]]:
+  def registrarMovimiento(
+      input: MovimientoInput,
+      usuario: Option[String]
+  ): F[Either[DomainError, Movimiento]]
+  def listMovimientos(
+      productoId: Option[ProductoId],
+      almacenId: Option[AlmacenId],
+      tipo: Option[TipoMovimiento],
+      page: Int,
+      size: Int
+  ): F[Page[Movimiento]]
+  def listStock(
+      q: Option[String],
+      productoId: Option[ProductoId],
+      almacenId: Option[AlmacenId],
+      page: Int,
+      size: Int
+  ): F[Page[StockItem]]
+  def listAlertas(pendientes: Boolean, page: Int, size: Int): F[Page[Alerta]]
+  def atenderAlerta(id: UUID): F[Boolean]
+  def registrarConteo(input: ConteoInput, usuario: Option[String]): F[Either[DomainError, Conteo]]
+  def reporteRotacion(
+      desde: Instant,
+      hasta: Instant,
+      almacenId: Option[AlmacenId]
+  ): F[List[RotacionItem]]
 
 /** Puerto de autenticación/autorización (C-01). */
 trait AuthPort[F[_]]:

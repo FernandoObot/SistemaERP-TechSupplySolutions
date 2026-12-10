@@ -2,6 +2,7 @@ package erp.adapters.http
 
 import cats.effect.IO
 import erp.application.compras.ComprasService
+import erp.application.inventario.InventarioService
 import erp.application.maestra.{AlmacenService, ProductoService, ProveedorService}
 import org.http4s.HttpApp
 import org.http4s.implicits.*
@@ -14,7 +15,8 @@ final class HttpApi(
     productoService: ProductoService[IO],
     proveedorService: ProveedorService[IO],
     almacenService: AlmacenService[IO],
-    comprasService: ComprasService[IO]
+    comprasService: ComprasService[IO],
+    inventarioService: InventarioService[IO]
 ):
 
   private val endpoints: List[ServerEndpoint[Any, IO]] =
@@ -22,7 +24,8 @@ final class HttpApi(
       (ProductoEndpoints(productoService).all ++
         ProveedorEndpoints(proveedorService).all ++
         AlmacenEndpoints(almacenService).all ++
-        ComprasEndpoints(comprasService).all)
+        ComprasEndpoints(comprasService).all ++
+        InventarioEndpoints(inventarioService).all)
 
   private val swaggerEndpoints =
     SwaggerInterpreter()

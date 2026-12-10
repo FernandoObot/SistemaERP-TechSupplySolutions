@@ -4,6 +4,7 @@ import { OrdenDetalle } from './features/compras/orden-detalle';
 import { OrdenForm } from './features/compras/orden-form';
 import { OrdenesList } from './features/compras/ordenes-list';
 import { Dashboard } from './features/dashboard/dashboard';
+import { InventarioPage } from './features/inventario/inventario-page';
 import { Login } from './features/login/login';
 import { ProductosList } from './features/productos/productos-list';
 import { ProveedoresList } from './features/proveedores/proveedores-list';
@@ -23,6 +24,7 @@ export const routes: Routes = [
       { path: 'compras', component: OrdenesList },
       { path: 'compras/nueva', component: OrdenForm },
       { path: 'compras/:id', component: OrdenDetalle },
+      { path: 'inventario', component: InventarioPage },
     ],
   },
   { path: '**', redirectTo: '' },

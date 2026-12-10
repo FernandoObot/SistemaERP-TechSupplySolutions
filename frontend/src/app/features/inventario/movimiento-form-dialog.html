@@ -1,0 +1,75 @@
+<h2 mat-dialog-title>Registrar movimiento de inventario</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="form">
+    <mat-form-field appearance="outline">
+      <mat-label>Tipo de movimiento</mat-label>
+      <mat-select formControlName="tipo">
+        @for (t of tipos; track t) {
+          <mat-option [value]="t">{{ t }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Producto</mat-label>
+      <mat-select formControlName="productoId">
+        @for (p of data.productos; track p.id) {
+          <mat-option [value]="p.id">{{ p.sku }} — {{ p.nombre }}</mat-option>
+        }
+      </mat-select>
+      @if (form.controls.productoId.hasError('required')) {
+        <mat-error>Selecciona un producto</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Almacén</mat-label>
+      <mat-select formControlName="almacenId">
+        @for (a of data.almacenes; track a.id) {
+          <mat-option [value]="a.id">{{ a.codigo }} — {{ a.nombre }}</mat-option>
+        }
+      </mat-select>
+      @if (form.controls.almacenId.hasError('required')) {
+        <mat-error>Selecciona un almacén</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ esAjuste ? 'Diferencia con signo' : 'Cantidad' }}</mat-label>
+      <input matInput type="number" formControlName="cantidad" />
+      @if (esAjuste) {
+        <mat-hint>Positivo suma stock, negativo resta. No puede ser 0.</mat-hint>
+      } @else {
+        <mat-hint>Debe ser mayor que 0.</mat-hint>
+      }
+      @if (form.controls.cantidad.hasError('cero')) {
+        <mat-error>La diferencia no puede ser 0</mat-error>
+      }
+      @if (form.controls.cantidad.hasError('min')) {
+        <mat-error>La cantidad debe ser mayor que 0</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Referencia (opcional)</mat-label>
+      <input matInput formControlName="referencia" placeholder="OC, OV, factura…" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Motivo{{ esAjuste ? ' (obligatorio)' : ' (opcional)' }}</mat-label>
+      <input matInput formControlName="motivo" />
+      @if (form.controls.motivo.hasError('required')) {
+        <mat-error>El motivo es obligatorio para un ajuste</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+    <button mat-flat-button color="primary" type="submit">
+      <mat-icon>save</mat-icon>
+      Registrar
+    </button>
+  </mat-dialog-actions>
+</form>

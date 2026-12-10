@@ -40,7 +40,7 @@ export class Shell {
     { label: 'Proveedores', icon: 'local_shipping', route: '/proveedores' },
     { label: 'Almacenes', icon: 'warehouse', route: '/almacenes' },
     { label: 'Compras', icon: 'shopping_cart', route: '/compras' },
-    { label: 'Inventario', icon: 'storage', route: '/dashboard', disabled: true },
+    { label: 'Inventario', icon: 'storage', route: '/inventario' },
     { label: 'Ventas', icon: 'point_of_sale', route: '/dashboard', disabled: true },
     { label: 'Contabilidad', icon: 'account_balance', route: '/dashboard', disabled: true },
     { label: 'Recursos humanos', icon: 'groups', route: '/dashboard', disabled: true },

@@ -36,12 +36,20 @@ sbt "server/run"
 | GET | `/api/v1/ordenes-compra/{id}` | Orden con detalle. |
 | POST | `/api/v1/ordenes-compra/{id}/recepciones` | Registra recepción. |
 | GET | `/api/v1/ordenes-compra/{id}/recepciones` | Historial de recepciones. |
+| POST | `/api/v1/inventario/movimientos` | Registra entrada, salida o ajuste. |
+| GET | `/api/v1/inventario/movimientos` | Movimientos paginados y filtrables. |
+| GET | `/api/v1/inventario/stock` | Stock por producto/almacén. |
+| GET | `/api/v1/inventario/alertas` | Alertas de stock. |
+| PATCH | `/api/v1/inventario/alertas/{id}/atender` | Atiende una alerta. |
+| POST | `/api/v1/inventario/conteos` | Conteo cíclico con ajustes. |
+| GET | `/api/v1/inventario/reportes/rotacion` | Rotación y clasificación ABC. |
 | GET | `/docs` | Swagger UI. |
 | GET | `/docs/docs.yaml` | OpenAPI generado. |
 
 ## Módulos
 
-- `domain`: modelo y reglas puras (Producto, Proveedor, Almacén, OrdenCompra, Recepción).
+- `domain`: modelo y reglas puras (Producto, Proveedor, Almacén, OrdenCompra, Recepción,
+  Movimiento, Stock, Alerta, Conteo).
 - `application`: puertos, validación y casos de uso.
 - `adapters`: HTTP (Tapir/http4s) y persistencia (Skunk).
 - `infrastructure`: configuración de entorno.

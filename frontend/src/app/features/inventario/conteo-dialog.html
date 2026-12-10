@@ -1,0 +1,67 @@
+<h2 mat-dialog-title>Conteo cíclico</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="form">
+    <p class="hint">
+      Registra la cantidad física contada. El sistema ajustará el stock y guardará el ajuste
+      con su motivo en la auditoría.
+    </p>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Almacén</mat-label>
+      <mat-select formControlName="almacenId">
+        @for (a of data.almacenes; track a.id) {
+          <mat-option [value]="a.id">{{ a.codigo }} — {{ a.nombre }}</mat-option>
+        }
+      </mat-select>
+      @if (form.controls.almacenId.hasError('required')) {
+        <mat-error>Selecciona un almacén</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Observaciones</mat-label>
+      <input matInput formControlName="observaciones" />
+    </mat-form-field>
+
+    <div class="items-header">
+      <h3>Productos contados</h3>
+      <button mat-stroked-button type="button" (click)="agregar()">
+        <mat-icon>add</mat-icon>
+        Agregar
+      </button>
+    </div>
+
+    <div formArrayName="items" class="items">
+      @for (item of items.controls; track i; let i = $index) {
+        <div class="item" [formGroupName]="i">
+          <mat-form-field appearance="outline" class="producto">
+            <mat-label>Producto</mat-label>
+            <mat-select formControlName="productoId">
+              @for (p of data.productos; track p.id) {
+                <mat-option [value]="p.id">{{ p.sku }} — {{ p.nombre }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="cantidad">
+            <mat-label>Cantidad física</mat-label>
+            <input matInput type="number" min="0" formControlName="cantidadFisica" />
+          </mat-form-field>
+
+          <button mat-icon-button type="button" aria-label="Quitar" (click)="quitar(i)">
+            <mat-icon>remove_circle</mat-icon>
+          </button>
+        </div>
+      }
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+    <button mat-flat-button color="primary" type="submit">
+      <mat-icon>fact_check</mat-icon>
+      Registrar conteo
+    </button>
+  </mat-dialog-actions>
+</form>

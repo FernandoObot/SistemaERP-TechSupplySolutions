@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: ERP TechSupply Solutions
-  version: 0.2.0
+  version: 0.3.0
 paths:
   /health:
     get:
@@ -574,8 +574,290 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiError'
+  /api/v1/inventario/movimientos:
+    get:
+      operationId: getApiV1InventarioMovimientos
+      parameters:
+      - name: productoId
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: almacenId
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: tipo
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          default: 0
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        schema:
+          default: 20
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageDto_A'
+        '400':
+          description: 'Invalid value for: query parameter page, Invalid value for:
+            query parameter size'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    post:
+      operationId: postApiV1InventarioMovimientos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MovimientoInputDto'
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MovimientoDto'
+        '400':
+          description: 'Invalid value for: body'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/inventario/stock:
+    get:
+      operationId: getApiV1InventarioStock
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: productoId
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: almacenId
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          default: 0
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        schema:
+          default: 50
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageDto_A'
+        '400':
+          description: 'Invalid value for: query parameter page, Invalid value for:
+            query parameter size'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/inventario/alertas:
+    get:
+      operationId: getApiV1InventarioAlertas
+      parameters:
+      - name: pendientes
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: page
+        in: query
+        required: false
+        schema:
+          default: 0
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        schema:
+          default: 50
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageDto_A'
+        '400':
+          description: 'Invalid value for: query parameter pendientes, Invalid value
+            for: query parameter page, Invalid value for: query parameter size'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/inventario/alertas/{id}/atender:
+    patch:
+      operationId: patchApiV1InventarioAlertasIdAtender
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: ''
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/inventario/conteos:
+    post:
+      operationId: postApiV1InventarioConteos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConteoInputDto'
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConteoDto'
+        '400':
+          description: 'Invalid value for: body'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/inventario/reportes/rotacion:
+    get:
+      operationId: getApiV1InventarioReportesRotacion
+      parameters:
+      - name: desde
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: almacenId
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RotacionItemDto'
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
 components:
   schemas:
+    AlertaDto:
+      title: AlertaDto
+      type: object
+      required:
+      - id
+      - productoId
+      - almacenId
+      - tipo
+      - mensaje
+      - atendida
+      - fecha
+      properties:
+        id:
+          type: string
+        productoId:
+          type: string
+        almacenId:
+          type: string
+        tipo:
+          type: string
+        mensaje:
+          type: string
+        atendida:
+          type: boolean
+        fecha:
+          type: string
     AlmacenDto:
       title: AlmacenDto
       type: object
@@ -641,6 +923,75 @@ components:
             type: string
         traceId:
           type: string
+    ConteoAjusteDto:
+      title: ConteoAjusteDto
+      type: object
+      required:
+      - productoId
+      - stockAnterior
+      - cantidadFisica
+      - diferencia
+      - ajustado
+      properties:
+        productoId:
+          type: string
+        stockAnterior:
+          type: integer
+          format: int32
+        cantidadFisica:
+          type: integer
+          format: int32
+        diferencia:
+          type: integer
+          format: int32
+        ajustado:
+          type: boolean
+    ConteoDto:
+      title: ConteoDto
+      type: object
+      required:
+      - id
+      - almacenId
+      - fecha
+      properties:
+        id:
+          type: string
+        almacenId:
+          type: string
+        observaciones:
+          type: string
+        fecha:
+          type: string
+        ajustes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConteoAjusteDto'
+    ConteoInputDto:
+      title: ConteoInputDto
+      type: object
+      required:
+      - almacenId
+      properties:
+        almacenId:
+          type: string
+        observaciones:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConteoItemInputDto'
+    ConteoItemInputDto:
+      title: ConteoItemInputDto
+      type: object
+      required:
+      - productoId
+      - cantidadFisica
+      properties:
+        productoId:
+          type: string
+        cantidadFisica:
+          type: integer
+          format: int32
     DetalleOCDto:
       title: DetalleOCDto
       type: object
@@ -707,6 +1058,58 @@ components:
         cantidadRecibida:
           type: integer
           format: int32
+    MovimientoDto:
+      title: MovimientoDto
+      type: object
+      required:
+      - id
+      - tipo
+      - productoId
+      - almacenId
+      - cantidad
+      - fecha
+      properties:
+        id:
+          type: string
+        tipo:
+          type: string
+        productoId:
+          type: string
+        almacenId:
+          type: string
+        cantidad:
+          type: integer
+          format: int32
+        referencia:
+          type: string
+        motivo:
+          type: string
+        usuarioId:
+          type: string
+        fecha:
+          type: string
+    MovimientoInputDto:
+      title: MovimientoInputDto
+      type: object
+      required:
+      - tipo
+      - productoId
+      - almacenId
+      - cantidad
+      properties:
+        tipo:
+          type: string
+        productoId:
+          type: string
+        almacenId:
+          type: string
+        cantidad:
+          type: integer
+          format: int32
+        referencia:
+          type: string
+        motivo:
+          type: string
     OrdenCompraDto:
       title: OrdenCompraDto
       type: object
@@ -935,3 +1338,80 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DetalleRecepcionInputDto'
+    RotacionItemDto:
+      title: RotacionItemDto
+      type: object
+      required:
+      - productoId
+      - sku
+      - nombre
+      - entradas
+      - salidas
+      - stockActual
+      - consumoValor
+      - claseAbc
+      properties:
+        productoId:
+          type: string
+        sku:
+          type: string
+        nombre:
+          type: string
+        entradas:
+          type: integer
+          format: int64
+        salidas:
+          type: integer
+          format: int64
+        stockActual:
+          type: integer
+          format: int64
+        consumoValor:
+          type: number
+        claseAbc:
+          type: string
+    StockItemDto:
+      title: StockItemDto
+      type: object
+      required:
+      - productoId
+      - sku
+      - productoNombre
+      - puntoReorden
+      - almacenId
+      - almacenCodigo
+      - almacenNombre
+      - cantidad
+      - reservado
+      - disponible
+      - bajoMinimo
+      - actualizadoEn
+      properties:
+        productoId:
+          type: string
+        sku:
+          type: string
+        productoNombre:
+          type: string
+        puntoReorden:
+          type: integer
+          format: int32
+        almacenId:
+          type: string
+        almacenCodigo:
+          type: string
+        almacenNombre:
+          type: string
+        cantidad:
+          type: integer
+          format: int32
+        reservado:
+          type: integer
+          format: int32
+        disponible:
+          type: integer
+          format: int32
+        bajoMinimo:
+          type: boolean
+        actualizadoEn:
+          type: string
