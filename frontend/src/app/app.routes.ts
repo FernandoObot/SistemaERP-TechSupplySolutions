@@ -3,11 +3,13 @@ import { AlmacenesList } from './features/almacenes/almacenes-list';
 import { OrdenDetalle } from './features/compras/orden-detalle';
 import { OrdenForm } from './features/compras/orden-form';
 import { OrdenesList } from './features/compras/ordenes-list';
+import { ClientesList } from './features/clientes/clientes-list';
 import { Dashboard } from './features/dashboard/dashboard';
 import { InventarioPage } from './features/inventario/inventario-page';
 import { Login } from './features/login/login';
 import { ProductosList } from './features/productos/productos-list';
 import { ProveedoresList } from './features/proveedores/proveedores-list';
+import { VentasPage } from './features/ventas/ventas-page';
 import { Shell } from './shared/layout/shell';
 
 export const routes: Routes = [
@@ -20,11 +22,13 @@ export const routes: Routes = [
       { path: 'dashboard', component: Dashboard },
       { path: 'productos', component: ProductosList },
       { path: 'proveedores', component: ProveedoresList },
+      { path: 'clientes', component: ClientesList },
       { path: 'almacenes', component: AlmacenesList },
       { path: 'compras', component: OrdenesList },
       { path: 'compras/nueva', component: OrdenForm },
       { path: 'compras/:id', component: OrdenDetalle },
       { path: 'inventario', component: InventarioPage },
+      { path: 'ventas', component: VentasPage },
     ],
   },
   { path: '**', redirectTo: '' },

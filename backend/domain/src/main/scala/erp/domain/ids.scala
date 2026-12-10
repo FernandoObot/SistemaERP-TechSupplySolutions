@@ -29,3 +29,23 @@ object OrdenCompraId:
 final case class RecepcionId(value: UUID)
 object RecepcionId:
   def random(): RecepcionId = RecepcionId(UUID.randomUUID())
+
+final case class CotizacionId(value: UUID)
+object CotizacionId:
+  def random(): CotizacionId = CotizacionId(UUID.randomUUID())
+
+final case class OrdenVentaId(value: UUID)
+object OrdenVentaId:
+  def random(): OrdenVentaId = OrdenVentaId(UUID.randomUUID())
+
+final case class FacturaId(value: UUID)
+object FacturaId:
+  def random(): FacturaId = FacturaId(UUID.randomUUID())
+
+final case class CuentaCobrarId(value: UUID)
+object CuentaCobrarId:
+  def random(): CuentaCobrarId = CuentaCobrarId(UUID.randomUUID())
+
+final case class PagoId(value: UUID)
+object PagoId:
+  def random(): PagoId = PagoId(UUID.randomUUID())

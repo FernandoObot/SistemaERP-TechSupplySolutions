@@ -43,13 +43,25 @@ sbt "server/run"
 | PATCH | `/api/v1/inventario/alertas/{id}/atender` | Atiende una alerta. |
 | POST | `/api/v1/inventario/conteos` | Conteo cíclico con ajustes. |
 | GET | `/api/v1/inventario/reportes/rotacion` | Rotación y clasificación ABC. |
+| GET/POST | `/api/v1/clientes` | Lista / crea cliente. |
+| GET/PUT/DELETE | `/api/v1/clientes/{id}` | Consulta / actualiza / desactiva. |
+| GET/POST | `/api/v1/cotizaciones` | Lista / crea cotización. |
+| GET | `/api/v1/cotizaciones/{id}` | Cotización con detalle. |
+| POST | `/api/v1/cotizaciones/{id}/convertir` | Convierte la cotización en OV. |
+| GET | `/api/v1/ordenes-venta` | Lista órdenes de venta. |
+| GET | `/api/v1/ordenes-venta/{id}` | OV con detalle. |
+| POST | `/api/v1/ordenes-venta/{id}/confirmar` | Valida crédito y reserva stock. |
+| POST | `/api/v1/ordenes-venta/{id}/facturar` | Factura y genera cuenta por cobrar. |
+| GET | `/api/v1/facturas` | Lista facturas. |
+| GET | `/api/v1/cuentas-por-cobrar` | Lista cuentas por cobrar. |
+| POST | `/api/v1/cuentas-por-cobrar/{id}/pagos` | Registra un pago. |
 | GET | `/docs` | Swagger UI. |
 | GET | `/docs/docs.yaml` | OpenAPI generado. |
 
 ## Módulos
 
-- `domain`: modelo y reglas puras (Producto, Proveedor, Almacén, OrdenCompra, Recepción,
-  Movimiento, Stock, Alerta, Conteo).
+- `domain`: modelo y reglas puras (Producto, Proveedor, Almacén, Cliente, OrdenCompra,
+  Recepción, Movimiento, Stock, Alerta, Conteo, Cotizacion, OrdenVenta, Factura).
 - `application`: puertos, validación y casos de uso.
 - `adapters`: HTTP (Tapir/http4s) y persistencia (Skunk).
 - `infrastructure`: configuración de entorno.

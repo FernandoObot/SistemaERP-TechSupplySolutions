@@ -10,7 +10,7 @@ funcional + Supabase**.
 |---|---|---|
 | 1 | Análisis y diseño arquitectónico (4+1 vistas) | ✅ Documentada |
 | 2 | Componentes reutilizables | ✅ Documentada |
-| 3 | Desarrollo incremental (sprints) | 🚧 Sprint 1-4 (Maestra, Compras, Inventario) |
+| 3 | Desarrollo incremental (sprints) | 🚧 Sprint 1-6 (Maestra, Compras, Inventario, Ventas) |
 | 4 | Pruebas y validación | ⏳ Pendiente |
 
 ## Estructura
@@ -60,6 +60,7 @@ Guía completa: [Sprint 0](docs/05-desarrollo/sprint-0.md).
 - [Sprint 0 — base del proyecto](docs/05-desarrollo/sprint-0.md)
 - [Sprint 1-2 — Maestra + Compras](docs/05-desarrollo/sprint-1-2.md)
 - [Sprint 3-4 — Inventario](docs/05-desarrollo/sprint-3-4.md)
+- [Sprint 5-6 — Ventas](docs/05-desarrollo/sprint-5-6.md)
 - [Backend — API Scala](backend/README.md)
 - [Contrato OpenAPI](api/openapi/README.md)
 - [Ramas y Conventional Commits](docs/04-gestion/ramas-y-commits.md)

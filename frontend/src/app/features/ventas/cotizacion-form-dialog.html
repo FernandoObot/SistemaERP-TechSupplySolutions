@@ -1,0 +1,91 @@
+<h2 mat-dialog-title>Nueva cotización</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="form">
+    <div class="grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Cliente</mat-label>
+        <mat-select formControlName="clienteId">
+          @for (c of data.clientes; track c.id) {
+            <mat-option [value]="c.id">{{ c.nombre }}</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.clienteId.hasError('required')) {
+          <mat-error>Selecciona un cliente</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Vigencia</mat-label>
+        <input matInput type="date" formControlName="vigencia" />
+        @if (form.controls.vigencia.hasError('required')) {
+          <mat-error>Selecciona la vigencia</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Observaciones</mat-label>
+      <input matInput formControlName="observaciones" />
+    </mat-form-field>
+
+    <div class="lineas-header">
+      <h3>Líneas</h3>
+      <button mat-stroked-button type="button" (click)="agregarLinea()">
+        <mat-icon>add</mat-icon>
+        Agregar
+      </button>
+    </div>
+
+    @if (data.productos.length === 0) {
+      <p class="hint">No hay productos. Crea productos antes de cotizar.</p>
+    }
+
+    <div formArrayName="detalles" class="lineas">
+      @for (linea of detalles.controls; track i; let i = $index) {
+        <div class="linea" [formGroupName]="i">
+          <mat-form-field appearance="outline" class="producto">
+            <mat-label>Producto</mat-label>
+            <mat-select formControlName="productoId" (selectionChange)="onProducto(i, $event.value)">
+              @for (p of data.productos; track p.id) {
+                <mat-option [value]="p.id">{{ p.sku }} — {{ p.nombre }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="cantidad">
+            <mat-label>Cantidad</mat-label>
+            <input matInput type="number" min="1" formControlName="cantidad" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="precio">
+            <mat-label>Precio</mat-label>
+            <input matInput type="number" min="0" step="0.01" formControlName="precioUnitario" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="descuento">
+            <mat-label>Descuento</mat-label>
+            <input matInput type="number" min="0" step="0.01" formControlName="descuento" />
+          </mat-form-field>
+
+          <div class="subtotal">{{ subtotal(i) | currency: 'MXN' }}</div>
+
+          <button mat-icon-button type="button" aria-label="Quitar" (click)="quitarLinea(i)">
+            <mat-icon>remove_circle</mat-icon>
+          </button>
+        </div>
+      }
+    </div>
+
+    <div class="totales">
+      <span>Subtotal: {{ subtotalGeneral() | currency: 'MXN' }}</span>
+      <span>IVA (16%): {{ impuestos() | currency: 'MXN' }}</span>
+      <strong>Total: {{ total() | currency: 'MXN' }}</strong>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+    <button mat-flat-button color="primary" type="submit">Crear cotización</button>
+  </mat-dialog-actions>
+</form>

@@ -30,7 +30,8 @@ docs/
 └── 05-desarrollo/
     ├── sprint-0.md              # Base del proyecto, contrato y arranque
     ├── sprint-1-2.md            # Maestra + Compras sobre Supabase
-    └── sprint-3-4.md            # Inventario: movimientos, alertas, conteos y ABC
+    ├── sprint-3-4.md            # Inventario: movimientos, alertas, conteos y ABC
+    └── sprint-5-6.md            # Ventas: clientes, cotizaciones, OV, facturas y cobranza
 ```
 
 ## Stack decidido

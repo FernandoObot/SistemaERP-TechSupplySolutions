@@ -830,6 +830,478 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiError'
+  /api/v1/clientes:
+    get:
+      operationId: getApiV1Clientes
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          default: 0
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        schema:
+          default: 20
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageDto_A'
+        '400':
+          description: 'Invalid value for: query parameter page, Invalid value for:
+            query parameter size'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    post:
+      operationId: postApiV1Clientes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClienteInputDto'
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClienteDto'
+        '400':
+          description: 'Invalid value for: body'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/clientes/{id}:
+    get:
+      operationId: getApiV1ClientesId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClienteDto'
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    put:
+      operationId: putApiV1ClientesId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClienteInputDto'
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClienteDto'
+        '400':
+          description: 'Invalid value for: body'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      operationId: deleteApiV1ClientesId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: ''
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/cotizaciones:
+    get:
+      operationId: getApiV1Cotizaciones
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          default: 0
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        schema:
+          default: 20
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageDto_A'
+        '400':
+          description: 'Invalid value for: query parameter page, Invalid value for:
+            query parameter size'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    post:
+      operationId: postApiV1Cotizaciones
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CotizacionInputDto'
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CotizacionDto'
+        '400':
+          description: 'Invalid value for: body'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/cotizaciones/{id}:
+    get:
+      operationId: getApiV1CotizacionesId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CotizacionDto'
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/cotizaciones/{id}/convertir:
+    post:
+      operationId: postApiV1CotizacionesIdConvertir
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConvertirCotizacionInputDto'
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrdenVentaDto'
+        '400':
+          description: 'Invalid value for: body'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/ordenes-venta:
+    get:
+      operationId: getApiV1Ordenes-venta
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          default: 0
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        schema:
+          default: 20
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageDto_A'
+        '400':
+          description: 'Invalid value for: query parameter page, Invalid value for:
+            query parameter size'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/ordenes-venta/{id}:
+    get:
+      operationId: getApiV1Ordenes-ventaId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrdenVentaDto'
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/ordenes-venta/{id}/confirmar:
+    post:
+      operationId: postApiV1Ordenes-ventaIdConfirmar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrdenVentaDto'
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/ordenes-venta/{id}/facturar:
+    post:
+      operationId: postApiV1Ordenes-ventaIdFacturar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FacturaDto'
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/facturas:
+    get:
+      operationId: getApiV1Facturas
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          default: 0
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        schema:
+          default: 20
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageDto_A'
+        '400':
+          description: 'Invalid value for: query parameter page, Invalid value for:
+            query parameter size'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/cuentas-por-cobrar:
+    get:
+      operationId: getApiV1Cuentas-por-cobrar
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          default: 0
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        schema:
+          default: 20
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageDto_A'
+        '400':
+          description: 'Invalid value for: query parameter page, Invalid value for:
+            query parameter size'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/cuentas-por-cobrar/{id}/pagos:
+    post:
+      operationId: postApiV1Cuentas-por-cobrarIdPagos
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PagoInputDto'
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagoDto'
+        '400':
+          description: 'Invalid value for: body'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
 components:
   schemas:
     AlertaDto:
@@ -923,6 +1395,64 @@ components:
             type: string
         traceId:
           type: string
+    ClienteDto:
+      title: ClienteDto
+      type: object
+      required:
+      - id
+      - nombre
+      - limiteCredito
+      - saldo
+      - activo
+      - version
+      properties:
+        id:
+          type: string
+        nombre:
+          type: string
+        contacto:
+          type: string
+        email:
+          type: string
+        telefono:
+          type: string
+        direccion:
+          type: string
+        limiteCredito:
+          type: number
+        saldo:
+          type: number
+        zonaEntrega:
+          type: string
+        activo:
+          type: boolean
+        version:
+          type: integer
+          format: int32
+    ClienteInputDto:
+      title: ClienteInputDto
+      type: object
+      required:
+      - nombre
+      - limiteCredito
+      - activo
+      properties:
+        nombre:
+          type: string
+        contacto:
+          type: string
+        email:
+          type: string
+        telefono:
+          type: string
+        direccion:
+          type: string
+        limiteCredito:
+          type: number
+        zonaEntrega:
+          type: string
+        activo:
+          type: boolean
     ConteoAjusteDto:
       title: ConteoAjusteDto
       type: object
@@ -992,6 +1522,98 @@ components:
         cantidadFisica:
           type: integer
           format: int32
+    ConvertirCotizacionInputDto:
+      title: ConvertirCotizacionInputDto
+      type: object
+      required:
+      - almacenId
+      properties:
+        almacenId:
+          type: string
+    CotizacionDto:
+      title: CotizacionDto
+      type: object
+      required:
+      - id
+      - folio
+      - clienteId
+      - fecha
+      - vigencia
+      - estado
+      - subtotal
+      - impuestos
+      - total
+      - version
+      properties:
+        id:
+          type: string
+        folio:
+          type: string
+        clienteId:
+          type: string
+        fecha:
+          type: string
+        vigencia:
+          type: string
+        estado:
+          type: string
+        subtotal:
+          type: number
+        impuestos:
+          type: number
+        total:
+          type: number
+        observaciones:
+          type: string
+        version:
+          type: integer
+          format: int32
+        detalles:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetalleVentaDto'
+    CotizacionInputDto:
+      title: CotizacionInputDto
+      type: object
+      required:
+      - clienteId
+      - vigencia
+      properties:
+        clienteId:
+          type: string
+        vigencia:
+          type: string
+        observaciones:
+          type: string
+        detalles:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetalleVentaInputDto'
+    CuentaPorCobrarDto:
+      title: CuentaPorCobrarDto
+      type: object
+      required:
+      - id
+      - facturaId
+      - clienteId
+      - monto
+      - saldo
+      - estado
+      properties:
+        id:
+          type: string
+        facturaId:
+          type: string
+        clienteId:
+          type: string
+        monto:
+          type: number
+        saldo:
+          type: number
+        estado:
+          type: string
+        fechaVencimiento:
+          type: string
     DetalleOCDto:
       title: DetalleOCDto
       type: object
@@ -1056,6 +1678,84 @@ components:
         detalleOcId:
           type: string
         cantidadRecibida:
+          type: integer
+          format: int32
+    DetalleVentaDto:
+      title: DetalleVentaDto
+      type: object
+      required:
+      - id
+      - productoId
+      - cantidad
+      - precioUnitario
+      - descuento
+      - subtotal
+      properties:
+        id:
+          type: string
+        productoId:
+          type: string
+        cantidad:
+          type: integer
+          format: int32
+        precioUnitario:
+          type: number
+        descuento:
+          type: number
+        subtotal:
+          type: number
+    DetalleVentaInputDto:
+      title: DetalleVentaInputDto
+      type: object
+      required:
+      - productoId
+      - cantidad
+      - precioUnitario
+      - descuento
+      properties:
+        productoId:
+          type: string
+        cantidad:
+          type: integer
+          format: int32
+        precioUnitario:
+          type: number
+        descuento:
+          type: number
+    FacturaDto:
+      title: FacturaDto
+      type: object
+      required:
+      - id
+      - folio
+      - ordenVentaId
+      - clienteId
+      - fecha
+      - subtotal
+      - impuestos
+      - total
+      - estado
+      - version
+      properties:
+        id:
+          type: string
+        folio:
+          type: string
+        ordenVentaId:
+          type: string
+        clienteId:
+          type: string
+        fecha:
+          type: string
+        subtotal:
+          type: number
+        impuestos:
+          type: number
+        total:
+          type: number
+        estado:
+          type: string
+        version:
           type: integer
           format: int32
     MovimientoDto:
@@ -1157,6 +1857,50 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DetalleOCInputDto'
+    OrdenVentaDto:
+      title: OrdenVentaDto
+      type: object
+      required:
+      - id
+      - folio
+      - clienteId
+      - almacenId
+      - fecha
+      - estado
+      - subtotal
+      - impuestos
+      - total
+      - version
+      properties:
+        id:
+          type: string
+        folio:
+          type: string
+        clienteId:
+          type: string
+        cotizacionId:
+          type: string
+        almacenId:
+          type: string
+        fecha:
+          type: string
+        estado:
+          type: string
+        subtotal:
+          type: number
+        impuestos:
+          type: number
+        total:
+          type: number
+        observaciones:
+          type: string
+        version:
+          type: integer
+          format: int32
+        detalles:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetalleVentaDto'
     PageDto_A:
       title: PageDto_A
       type: object
@@ -1182,6 +1926,41 @@ components:
         totalPages:
           type: integer
           format: int32
+    PagoDto:
+      title: PagoDto
+      type: object
+      required:
+      - id
+      - cuentaId
+      - monto
+      - fecha
+      - medio
+      properties:
+        id:
+          type: string
+        cuentaId:
+          type: string
+        monto:
+          type: number
+        fecha:
+          type: string
+        medio:
+          type: string
+        referencia:
+          type: string
+    PagoInputDto:
+      title: PagoInputDto
+      type: object
+      required:
+      - monto
+      - medio
+      properties:
+        monto:
+          type: number
+        medio:
+          type: string
+        referencia:
+          type: string
     ProductoDto:
       title: ProductoDto
       type: object

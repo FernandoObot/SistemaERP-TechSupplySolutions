@@ -4,16 +4,19 @@ import cats.effect.{IO, IOApp}
 import erp.adapters.http.HttpApi
 import erp.adapters.persistence.{
   AlmacenRepository,
+  ClienteRepositorySkunk,
   ComprasRepositorySkunk,
   DbConfig,
   DbPool,
   InventarioRepositorySkunk,
   ProductoRepository,
-  ProveedorRepository
+  ProveedorRepository,
+  VentasRepositorySkunk
 }
 import erp.application.compras.ComprasService
 import erp.application.inventario.InventarioService
-import erp.application.maestra.{AlmacenService, ProductoService, ProveedorService}
+import erp.application.maestra.{AlmacenService, ClienteService, ProductoService, ProveedorService}
+import erp.application.ventas.VentasService
 import erp.infrastructure.AppConfig
 import org.http4s.ember.server.EmberServerBuilder
 
@@ -31,7 +34,9 @@ object Main extends IOApp.Simple:
             ProveedorService(ProveedorRepository(db)),
             AlmacenService(AlmacenRepository(db)),
             ComprasService(ComprasRepositorySkunk(db)),
-            InventarioService(InventarioRepositorySkunk(db))
+            InventarioService(InventarioRepositorySkunk(db)),
+            ClienteService(ClienteRepositorySkunk(db)),
+            VentasService(VentasRepositorySkunk(db))
           )
           EmberServerBuilder
             .default[IO]

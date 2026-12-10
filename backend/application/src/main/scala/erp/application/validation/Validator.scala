@@ -4,7 +4,8 @@ import cats.data.{NonEmptyChain, Validated, ValidatedNec}
 import cats.syntax.all.*
 import erp.domain.compras.{OrdenCompraInput, RecepcionInput}
 import erp.domain.inventario.{ConteoInput, MovimientoInput, TipoMovimiento}
-import erp.domain.maestra.{AlmacenInput, ProductoInput, ProveedorInput}
+import erp.domain.maestra.{AlmacenInput, ClienteInput, ProductoInput, ProveedorInput}
+import erp.domain.ventas.{CotizacionInput, PagoInput}
 
 final case class ValidationError(code: String, field: String, message: String)
 
@@ -21,6 +22,10 @@ object Validator:
   def nonNegative(field: String, value: BigDecimal): Result[BigDecimal] =
     if value >= 0 then Validated.valid(value)
     else invalid("RANGO", field, "debe ser mayor o igual a 0")
+
+  def positiveBigDecimal(field: String, value: BigDecimal): Result[BigDecimal] =
+    if value > 0 then Validated.valid(value)
+    else invalid("RANGO", field, "debe ser mayor que 0")
 
   def nonNegativeInt(field: String, value: Int): Result[Int] =
     if value >= 0 then Validated.valid(value)
@@ -70,6 +75,23 @@ object AlmacenValidator:
       nonEmpty("codigo", input.codigo),
       nonEmpty("nombre", input.nombre),
       nonNegativeInt("capacidad", input.capacidad)
+    ).mapN((_, _, _) => input)
+
+object ClienteValidator:
+  import Validator.*
+
+  private def validarEmail(value: Option[String]): Result[Option[String]] =
+    value.map(_.trim).filter(_.nonEmpty) match
+      case None => Validated.valid(None)
+      case Some(email) =>
+        if email.contains("@") && email.contains(".") then Validated.valid(Some(email))
+        else invalid("FORMATO", "email", "no es un correo válido")
+
+  def validate(input: ClienteInput): Result[ClienteInput] =
+    (
+      nonEmpty("nombre", input.nombre),
+      nonNegative("limiteCredito", input.limiteCredito),
+      validarEmail(input.email)
     ).mapN((_, _, _) => input)
 
 object ComprasValidator:
@@ -124,3 +146,37 @@ object InventarioValidator:
           nonNegativeInt(s"items[$i].cantidadFisica", item.cantidadFisica).map(_ => ())
         }
         .map(_ => input)
+
+object VentasValidator:
+  import Validator.*
+
+  def validarCotizacion(input: CotizacionInput, hoy: java.time.LocalDate = java.time.LocalDate.now()): Result[CotizacionInput] =
+    if input.detalles.isEmpty then
+      invalid("REQUERIDO", "detalles", "debe incluir al menos una línea")
+    else if input.vigencia.isBefore(hoy) then
+      invalid("RANGO", "vigencia", "no puede ser anterior a hoy")
+    else
+      input.detalles.zipWithIndex
+        .traverse { case (d, i) =>
+          val descuentoValido =
+            if d.descuento >= 0 && d.descuento <= BigDecimal(d.cantidad) * d.precioUnitario then
+              Validated.valid(d.descuento)
+            else
+              invalid(
+                "RANGO",
+                s"detalles[$i].descuento",
+                "debe estar entre 0 y cantidad × precio"
+              )
+          (
+            positiveInt(s"detalles[$i].cantidad", d.cantidad),
+            nonNegative(s"detalles[$i].precioUnitario", d.precioUnitario),
+            descuentoValido
+          ).mapN((_, _, _) => ())
+        }
+        .map(_ => input)
+
+  def validarPago(input: PagoInput): Result[PagoInput] =
+    (
+      positiveBigDecimal("monto", input.monto),
+      nonEmpty("medio", input.medio)
+    ).mapN((_, _) => input)

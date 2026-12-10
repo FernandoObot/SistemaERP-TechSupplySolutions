@@ -4,7 +4,8 @@ import cats.effect.IO
 import erp.adapters.http.*
 import erp.application.compras.ComprasService
 import erp.application.inventario.InventarioService
-import erp.application.maestra.{AlmacenService, ProductoService, ProveedorService}
+import erp.application.maestra.{AlmacenService, ClienteService, ProductoService, ProveedorService}
+import erp.application.ventas.VentasService
 import sttp.apispec.openapi.circe.yaml.*
 import sttp.tapir.docs.openapi.OpenAPIDocsInterpreter
 
@@ -23,7 +24,9 @@ object GenerateOpenApi:
           ProveedorEndpoints(ProveedorService[IO](null)).all ++
           AlmacenEndpoints(AlmacenService[IO](null)).all ++
           ComprasEndpoints(ComprasService[IO](null)).all ++
-          InventarioEndpoints(InventarioService[IO](null)).all).map(_.endpoint)
+          InventarioEndpoints(InventarioService[IO](null)).all ++
+          ClienteEndpoints(ClienteService[IO](null)).all ++
+          VentasEndpoints(VentasService[IO](null)).all).map(_.endpoint)
 
     val yaml = OpenAPIDocsInterpreter()
       .toOpenAPI(endpoints, "ERP TechSupply Solutions", "0.3.0")

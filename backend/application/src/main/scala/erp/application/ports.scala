@@ -3,7 +3,8 @@ package erp.application
 import erp.domain.*
 import erp.domain.compras.*
 import erp.domain.inventario.*
-import erp.domain.maestra.{Almacen, Producto, Proveedor}
+import erp.domain.maestra.{Almacen, Cliente, Producto, Proveedor}
+import erp.domain.ventas.*
 
 import java.time.Instant
 import java.util.UUID
@@ -60,6 +61,20 @@ trait InventarioRepository[F[_]]:
       almacenId: Option[AlmacenId]
   ): F[List[RotacionItem]]
 
+/** Puerto de ventas (Sprint 5). */
+trait VentasRepository[F[_]]:
+  def createCotizacion(input: CotizacionInput): F[Either[DomainError, Cotizacion]]
+  def findCotizacion(id: CotizacionId): F[Option[Cotizacion]]
+  def listCotizaciones(page: Int, size: Int): F[Page[Cotizacion]]
+  def convertirCotizacion(id: CotizacionId, almacenId: AlmacenId): F[Either[DomainError, OrdenVenta]]
+  def findOrdenVenta(id: OrdenVentaId): F[Option[OrdenVenta]]
+  def listOrdenesVenta(page: Int, size: Int): F[Page[OrdenVenta]]
+  def confirmarOrden(id: OrdenVentaId): F[Either[DomainError, OrdenVenta]]
+  def facturarOrden(id: OrdenVentaId): F[Either[DomainError, Factura]]
+  def listFacturas(page: Int, size: Int): F[Page[Factura]]
+  def listCuentasPorCobrar(page: Int, size: Int): F[Page[CuentaPorCobrar]]
+  def registrarPago(cuentaId: CuentaCobrarId, input: PagoInput): F[Either[DomainError, Pago]]
+
 /** Puerto de autenticación/autorización (C-01). */
 trait AuthPort[F[_]]:
   def currentUser: F[Option[String]]
@@ -84,3 +99,4 @@ trait ReportPort[F[_]]:
 type ProductoRepository[F[_]]  = CrudRepository[F, Producto, ProductoId]
 type ProveedorRepository[F[_]] = CrudRepository[F, Proveedor, ProveedorId]
 type AlmacenRepository[F[_]]   = CrudRepository[F, Almacen, AlmacenId]
+type ClienteRepository[F[_]]   = CrudRepository[F, Cliente, ClienteId]

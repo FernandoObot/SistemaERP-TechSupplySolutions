@@ -1,0 +1,23 @@
+<h2 mat-dialog-title>Convertir cotización en orden de venta</h2>
+
+<form [formGroup]="form" (ngSubmit)="convertir()">
+  <mat-dialog-content class="form">
+    <p class="hint">Selecciona el almacén desde el que se reservará el stock.</p>
+    <mat-form-field appearance="outline">
+      <mat-label>Almacén</mat-label>
+      <mat-select formControlName="almacenId">
+        @for (a of almacenes; track a.id) {
+          <mat-option [value]="a.id">{{ a.codigo }} — {{ a.nombre }}</mat-option>
+        }
+      </mat-select>
+      @if (form.controls.almacenId.hasError('required')) {
+        <mat-error>Selecciona un almacén</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+    <button mat-flat-button color="primary" type="submit">Convertir</button>
+  </mat-dialog-actions>
+</form>

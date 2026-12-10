@@ -1,0 +1,196 @@
+<section class="ventas">
+  <header>
+    <div>
+      <h1>Ventas</h1>
+      <p>Cotizaciones, órdenes de venta con crédito y stock, facturación y cobranza.</p>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button (click)="cargarTodo()" [disabled]="cargando()">
+        <mat-icon>refresh</mat-icon>
+        Recargar
+      </button>
+      <button mat-flat-button color="primary" (click)="nuevaCotizacion()" [disabled]="cargando()">
+        <mat-icon>request_quote</mat-icon>
+        Nueva cotización
+      </button>
+    </div>
+  </header>
+
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate" class="cargando"></mat-progress-bar>
+  }
+
+  @if (mensaje()) {
+    <mat-card appearance="outlined"><mat-card-content><p class="ok">{{ mensaje() }}</p></mat-card-content></mat-card>
+  }
+  @if (error()) {
+    <mat-card appearance="outlined"><mat-card-content><p class="error">{{ error() }}</p></mat-card-content></mat-card>
+  }
+
+  <mat-tab-group>
+    <mat-tab label="Cotizaciones">
+      @if (cotizaciones().length === 0) {
+        <mat-card appearance="outlined">
+          <mat-card-content><p>No hay cotizaciones. Crea una con “Nueva cotización”.</p></mat-card-content>
+        </mat-card>
+      } @else {
+        <mat-card appearance="outlined">
+          <table mat-table [dataSource]="cotizaciones()" class="table">
+            <ng-container matColumnDef="folio">
+              <th mat-header-cell *matHeaderCellDef>Folio</th>
+              <td mat-cell *matCellDef="let c">{{ c.folio }}</td>
+            </ng-container>
+            <ng-container matColumnDef="cliente">
+              <th mat-header-cell *matHeaderCellDef>Cliente</th>
+              <td mat-cell *matCellDef="let c">{{ clienteNombre(c.clienteId) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="vigencia">
+              <th mat-header-cell *matHeaderCellDef>Vigencia</th>
+              <td mat-cell *matCellDef="let c">{{ c.vigencia }}</td>
+            </ng-container>
+            <ng-container matColumnDef="estado">
+              <th mat-header-cell *matHeaderCellDef>Estado</th>
+              <td mat-cell *matCellDef="let c"><span class="chip">{{ c.estado }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="total">
+              <th mat-header-cell *matHeaderCellDef>Total</th>
+              <td mat-cell *matCellDef="let c">{{ c.total | currency: 'MXN' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="acciones">
+              <th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let c" class="actions">
+                @if (c.estado !== 'CONVERTIDA' && c.estado !== 'RECHAZADA') {
+                  <button mat-stroked-button (click)="convertir(c)" [disabled]="cargando()">Convertir a OV</button>
+                }
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="cotColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: cotColumns"></tr>
+          </table>
+        </mat-card>
+      }
+    </mat-tab>
+
+    <mat-tab label="Órdenes de venta">
+      @if (ordenes().length === 0) {
+        <mat-card appearance="outlined">
+          <mat-card-content><p>No hay órdenes de venta. Convierte una cotización para generar una.</p></mat-card-content>
+        </mat-card>
+      } @else {
+        <mat-card appearance="outlined">
+          <table mat-table [dataSource]="ordenes()" class="table">
+            <ng-container matColumnDef="folio">
+              <th mat-header-cell *matHeaderCellDef>Folio</th>
+              <td mat-cell *matCellDef="let o">{{ o.folio }}</td>
+            </ng-container>
+            <ng-container matColumnDef="cliente">
+              <th mat-header-cell *matHeaderCellDef>Cliente</th>
+              <td mat-cell *matCellDef="let o">{{ clienteNombre(o.clienteId) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="almacen">
+              <th mat-header-cell *matHeaderCellDef>Almacén</th>
+              <td mat-cell *matCellDef="let o">{{ almacenNombre(o.almacenId) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="estado">
+              <th mat-header-cell *matHeaderCellDef>Estado</th>
+              <td mat-cell *matCellDef="let o"><span class="chip">{{ o.estado }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="total">
+              <th mat-header-cell *matHeaderCellDef>Total</th>
+              <td mat-cell *matCellDef="let o">{{ o.total | currency: 'MXN' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="acciones">
+              <th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let o" class="actions">
+                @if (o.estado === 'BORRADOR') {
+                  <button mat-flat-button color="primary" (click)="confirmar(o)" [disabled]="cargando()">Confirmar</button>
+                }
+                @if (o.estado === 'CONFIRMADA') {
+                  <button mat-flat-button color="accent" (click)="facturar(o)" [disabled]="cargando()">Facturar</button>
+                }
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="ovColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: ovColumns"></tr>
+          </table>
+        </mat-card>
+      }
+    </mat-tab>
+
+    <mat-tab label="Facturas y cobranza">
+      @if (facturas().length === 0 && cuentas().length === 0) {
+        <mat-card appearance="outlined">
+          <mat-card-content><p>No hay facturas ni cuentas por cobrar. Factura una orden confirmada.</p></mat-card-content>
+        </mat-card>
+      } @else {
+        <h2 class="seccion">Facturas</h2>
+        <mat-card appearance="outlined">
+          <table mat-table [dataSource]="facturas()" class="table">
+            <ng-container matColumnDef="folio">
+              <th mat-header-cell *matHeaderCellDef>Folio</th>
+              <td mat-cell *matCellDef="let f">{{ f.folio }}</td>
+            </ng-container>
+            <ng-container matColumnDef="cliente">
+              <th mat-header-cell *matHeaderCellDef>Cliente</th>
+              <td mat-cell *matCellDef="let f">{{ clienteNombre(f.clienteId) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="fecha">
+              <th mat-header-cell *matHeaderCellDef>Fecha</th>
+              <td mat-cell *matCellDef="let f">{{ f.fecha | date: 'short' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="total">
+              <th mat-header-cell *matHeaderCellDef>Total</th>
+              <td mat-cell *matCellDef="let f">{{ f.total | currency: 'MXN' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="estado">
+              <th mat-header-cell *matHeaderCellDef>Estado</th>
+              <td mat-cell *matCellDef="let f"><span class="chip">{{ f.estado }}</span></td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="facColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: facColumns"></tr>
+          </table>
+        </mat-card>
+
+        <h2 class="seccion">Cuentas por cobrar</h2>
+        <mat-card appearance="outlined">
+          <table mat-table [dataSource]="cuentas()" class="table">
+            <ng-container matColumnDef="factura">
+              <th mat-header-cell *matHeaderCellDef>Factura</th>
+              <td mat-cell *matCellDef="let c">{{ facturaFolio(c.facturaId) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="cliente">
+              <th mat-header-cell *matHeaderCellDef>Cliente</th>
+              <td mat-cell *matCellDef="let c">{{ clienteNombre(c.clienteId) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="monto">
+              <th mat-header-cell *matHeaderCellDef>Monto</th>
+              <td mat-cell *matCellDef="let c">{{ c.monto | currency: 'MXN' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="saldo">
+              <th mat-header-cell *matHeaderCellDef>Saldo</th>
+              <td mat-cell *matCellDef="let c">{{ c.saldo | currency: 'MXN' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="vencimiento">
+              <th mat-header-cell *matHeaderCellDef>Vence</th>
+              <td mat-cell *matCellDef="let c">{{ c.fechaVencimiento || '—' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="estado">
+              <th mat-header-cell *matHeaderCellDef>Estado</th>
+              <td mat-cell *matCellDef="let c"><span class="chip">{{ c.estado }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="acciones">
+              <th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let c" class="actions">
+                @if (c.estado === 'PENDIENTE') {
+                  <button mat-flat-button color="primary" (click)="pagar(c)" [disabled]="cargando()">Registrar pago</button>
+                }
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="cxcColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: cxcColumns"></tr>
+          </table>
+        </mat-card>
+      }
+    </mat-tab>
+  </mat-tab-group>
+</section>
