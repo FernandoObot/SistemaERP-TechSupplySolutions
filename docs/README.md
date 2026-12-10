@@ -34,7 +34,8 @@ docs/
     ├── sprint-5-6.md            # Ventas: clientes, cotizaciones, OV, facturas y cobranza
     ├── sprint-7-8.md            # Contabilidad: plan de cuentas, asientos y reportes
     ├── sprint-9-10.md           # Reportería: dashboard y reportes con export CSV
-    └── sprint-11-rrhh.md        # RRHH: empleados, nómina y costo por departamento
+    ├── sprint-11-rrhh.md        # RRHH: empleados, nómina y costo por departamento
+    └── sprint-12-seguridad.md    # Seguridad: Supabase Auth, JWT, RBAC y guardas
 ```
 
 ## Stack decidido

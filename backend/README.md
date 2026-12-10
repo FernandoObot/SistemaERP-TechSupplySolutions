@@ -74,6 +74,10 @@ sbt "server/run"
 | GET | `/api/v1/nominas/{id}` | Nómina con detalle. |
 | POST | `/api/v1/nominas` | Genera nómina por periodo. |
 | GET | `/api/v1/rrhh/costo-por-departamento` | Costo de personal por departamento. |
+| GET/POST | `/api/v1/usuarios` | Lista / crea usuarios (ADMIN, Supabase Auth Admin). |
+| PUT | `/api/v1/usuarios/{id}/rol` | Cambia el rol de un usuario (ADMIN). |
+| DELETE | `/api/v1/usuarios/{id}` | Elimina un usuario (ADMIN). |
+| GET/POST | `/api/v1/roles` | Lista / crea roles (ADMIN). |
 | GET | `/docs` | Swagger UI. |
 | GET | `/docs/docs.yaml` | OpenAPI generado. |
 
@@ -92,4 +96,8 @@ sbt "server/run"
 - `DbConfig` parsea `DATABASE_URL`.
 - En desarrollo se usa `SSL.Trusted` para Postgres; en producción usar `SSL.System`
   con la CA correspondiente en el truststore.
-- La autenticación JWT se implementa en el siguiente incremento.
+- **Autenticación:** `AuthMiddleware` valida el JWT contra Supabase Auth y aplica RBAC
+  cuando `AUTH_REQUIRED=true`. Por defecto está desactivada para la demo.
+  Requiere `SUPABASE_URL` y `SUPABASE_ANON_KEY` en `.env`.
+- `GET` requiere usuario autenticado; las escrituras por módulo exigen el rol
+  correspondiente (COMPRADOR, ALMACEN, VENDEDOR, CONTADOR, RRHH, ADMIN).

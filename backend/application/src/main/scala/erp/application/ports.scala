@@ -6,6 +6,7 @@ import erp.domain.contabilidad.*
 import erp.domain.inventario.*
 import erp.domain.maestra.{Almacen, Cliente, Empleado, Producto, Proveedor}
 import erp.domain.reporteria.*
+import erp.domain.seguridad.*
 import erp.domain.rrhh.*
 import erp.domain.ventas.*
 
@@ -99,6 +100,23 @@ trait RrhhRepository[F[_]]:
   def findNomina(id: NominaId): F[Option[Nomina]]
   def generarNomina(periodo: String): F[Either[DomainError, Nomina]]
   def costoPorDepartamento: F[List[CostoDepartamento]]
+
+/** Puerto del catálogo de roles (RF-SEG-04). */
+trait RolRepository[F[_]]:
+  def listar: F[List[Rol]]
+  def crear(input: RolInput): F[Either[DomainError, Rol]]
+
+/** Puerto de administración de usuarios (Supabase Auth Admin). */
+trait UserAdminPort[F[_]]:
+  def listar: F[List[erp.application.seguridad.UsuarioCuenta]]
+  def crear(
+      input: erp.application.seguridad.CrearUsuarioInput
+  ): F[Either[String, erp.application.seguridad.UsuarioCuenta]]
+  def actualizarRol(
+      id: String,
+      role: String
+  ): F[Either[String, erp.application.seguridad.UsuarioCuenta]]
+  def eliminar(id: String): F[Either[String, Unit]]
 
 /** Puerto de autenticación/autorización (C-01). */
 trait AuthPort[F[_]]:

@@ -32,7 +32,9 @@
     </mat-card-content>
 
     <mat-card-actions align="end">
-      <button mat-flat-button color="primary" (click)="submit()">Entrar</button>
+      <button mat-flat-button color="primary" (click)="submit()" [disabled]="enviando()">
+        {{ enviando() ? 'Entrando…' : 'Entrar' }}
+      </button>
     </mat-card-actions>
   </mat-card>
 </section>

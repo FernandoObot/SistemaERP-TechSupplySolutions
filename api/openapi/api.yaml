@@ -1972,8 +1972,158 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiError'
+  /api/v1/usuarios:
+    get:
+      operationId: getApiV1Usuarios
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UsuarioCuentaDto'
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    post:
+      operationId: postApiV1Usuarios
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearUsuarioInputDto'
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioCuentaDto'
+        '400':
+          description: 'Invalid value for: body'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/usuarios/{id}/rol:
+    put:
+      operationId: putApiV1UsuariosIdRol
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarRolInputDto'
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioCuentaDto'
+        '400':
+          description: 'Invalid value for: body'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/usuarios/{id}:
+    delete:
+      operationId: deleteApiV1UsuariosId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: ''
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/roles:
+    get:
+      operationId: getApiV1Roles
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RolDto'
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    post:
+      operationId: postApiV1Roles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RolInputDto'
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RolDto'
+        '400':
+          description: 'Invalid value for: body'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
 components:
   schemas:
+    ActualizarRolInputDto:
+      title: ActualizarRolInputDto
+      type: object
+      required:
+      - role
+      properties:
+        role:
+          type: string
     AlertaDto:
       title: AlertaDto
       type: object
@@ -2391,6 +2541,22 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DetalleVentaInputDto'
+    CrearUsuarioInputDto:
+      title: CrearUsuarioInputDto
+      type: object
+      required:
+      - email
+      - password
+      - role
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        nombre:
+          type: string
+        role:
+          type: string
     CuentaPorCobrarDto:
       title: CuentaPorCobrarDto
       type: object
@@ -3171,6 +3337,32 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DetalleRecepcionInputDto'
+    RolDto:
+      title: RolDto
+      type: object
+      required:
+      - id
+      - nombre
+      - activo
+      properties:
+        id:
+          type: string
+        nombre:
+          type: string
+        descripcion:
+          type: string
+        activo:
+          type: boolean
+    RolInputDto:
+      title: RolInputDto
+      type: object
+      required:
+      - nombre
+      properties:
+        nombre:
+          type: string
+        descripcion:
+          type: string
     RotacionItemDto:
       title: RotacionItemDto
       type: object
@@ -3269,6 +3461,29 @@ components:
           format: int64
         total:
           type: number
+    UsuarioCuentaDto:
+      title: UsuarioCuentaDto
+      type: object
+      required:
+      - id
+      - email
+      - role
+      - activo
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        nombre:
+          type: string
+        role:
+          type: string
+        creadoEn:
+          type: string
+        ultimoAcceso:
+          type: string
+        activo:
+          type: boolean
     VentasPorClienteDto:
       title: VentasPorClienteDto
       type: object
