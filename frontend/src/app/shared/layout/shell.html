@@ -1,4 +1,8 @@
 <mat-sidenav-container class="shell">
+  @if (loading.activo()) {
+    <mat-progress-bar mode="indeterminate" class="global-loading"></mat-progress-bar>
+  }
+
   <mat-sidenav mode="side" opened class="sidenav">
     <div class="brand">
       <mat-icon>precision_manufacturing</mat-icon>

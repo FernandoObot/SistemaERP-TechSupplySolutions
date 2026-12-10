@@ -2,6 +2,14 @@
   height: 100vh;
 }
 
+.global-loading {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+
 .sidenav {
   width: 248px;
   border-right: 1px solid var(--mat-sys-outline-variant);

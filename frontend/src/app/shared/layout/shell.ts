@@ -2,10 +2,12 @@ import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { LoadingService } from '../../core/loading/loading.service';
 import { Router } from '@angular/router';
 
 interface NavItem {
@@ -26,12 +28,14 @@ interface NavItem {
     MatListModule,
     MatIconModule,
     MatButtonModule,
+    MatProgressBarModule,
   ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
 })
 export class Shell {
   protected readonly auth = inject(AuthService);
+  protected readonly loading = inject(LoadingService);
   private readonly router = inject(Router);
 
   protected readonly navItems: NavItem[] = [

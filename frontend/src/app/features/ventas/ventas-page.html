@@ -16,9 +16,6 @@
     </div>
   </header>
 
-  @if (cargando()) {
-    <mat-progress-bar mode="indeterminate" class="cargando"></mat-progress-bar>
-  }
 
   @if (mensaje()) {
     <mat-card appearance="outlined"><mat-card-content><p class="ok">{{ mensaje() }}</p></mat-card-content></mat-card>
