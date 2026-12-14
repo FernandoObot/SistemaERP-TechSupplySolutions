@@ -1,0 +1,21 @@
+.form {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  min-width: 480px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .form {
+    min-width: 0;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,86 @@
+// Include theming for Angular Material with `mat.theme()`.
+// This Sass mixin will define CSS variables that are used for styling Angular Material
+// components according to the Material 3 design spec.
+// Learn more about theming and how to use it for your application's
+// custom components at https://material.angular.dev/guide/theming
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+body {
+  // Default the application to a light color theme. This can be changed to
+  // `dark` to enable the dark color theme, or to `light dark` to defer to the
+  // user's system settings.
+  color-scheme: light;
+
+  // Set a default background, font and text colors for the application using
+  // Angular Material's system-level CSS variables. Learn more about these
+  // variables at https://material.angular.dev/guide/system-variables
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+
+  // Reset the user agent margin.
+  margin: 0;
+  height: 100%;
+}
+/* You can add global styles to this file, and also import other style files */
+
+/* Notificaciones (snackbar) */
+.snack-error .mdc-snackbar__surface {
+  background: #ffebee !important;
+}
+.snack-error .mdc-snackbar__label {
+  color: #b71c1c !important;
+}
+.snack-error .mat-mdc-snack-bar-action {
+  color: #b71c1c !important;
+}
+.snack-exito .mdc-snackbar__surface {
+  background: #e8f5e9 !important;
+}
+.snack-exito .mdc-snackbar__label {
+  color: #1b5e20 !important;
+}
+.snack-exito .mat-mdc-snack-bar-action {
+  color: #1b5e20 !important;
+}
+.snack-info .mdc-snackbar__surface {
+  background: #e3f2fd !important;
+}
+.snack-info .mdc-snackbar__label {
+  color: #0d47a1 !important;
+}
+
+.snack-error {
+  --mdc-snackbar-container-color: #ffebee;
+  --mdc-snackbar-supporting-text-color: #b71c1c;
+  --mdc-snackbar-action-color: #b71c1c;
+  --mat-snack-bar-container-color: #ffebee;
+  --mat-snack-bar-supporting-text-color: #b71c1c;
+  --mat-snack-bar-button-color: #b71c1c;
+}
+
+.snack-exito {
+  --mdc-snackbar-container-color: #e8f5e9;
+  --mdc-snackbar-supporting-text-color: #1b5e20;
+  --mdc-snackbar-action-color: #1b5e20;
+}
+
+.snack-info {
+  --mdc-snackbar-container-color: #e3f2fd;
+  --mdc-snackbar-supporting-text-color: #0d47a1;
+  --mdc-snackbar-action-color: #0d47a1;
+}

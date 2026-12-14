@@ -1,0 +1,37 @@
+<h2 mat-dialog-title>Registrar pago</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="form">
+    <p class="hint">Saldo pendiente: {{ cuenta.saldo | currency: 'MXN' }}</p>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Monto</mat-label>
+      <input matInput type="number" min="0.01" step="0.01" formControlName="monto" />
+      @if (form.controls.monto.hasError('excede')) {
+        <mat-error>El monto excede el saldo ({{ cuenta.saldo | currency: 'MXN' }})</mat-error>
+      }
+      @if (form.controls.monto.hasError('min')) {
+        <mat-error>El monto debe ser mayor que 0</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Medio</mat-label>
+      <mat-select formControlName="medio">
+        @for (m of medios; track m) {
+          <mat-option [value]="m">{{ m }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Referencia</mat-label>
+      <input matInput formControlName="referencia" />
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+    <button mat-flat-button color="primary" type="submit">Registrar pago</button>
+  </mat-dialog-actions>
+</form>

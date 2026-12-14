@@ -1,0 +1,27 @@
+<section class="dashboard">
+  <header>
+    <div>
+      <h1>Panel general</h1>
+      <p>Resumen operativo de TechSupply Solutions en tiempo real.</p>
+    </div>
+    <button mat-stroked-button routerLink="/reporteria">
+      <mat-icon>bar_chart</mat-icon>
+      Ver reportes
+    </button>
+  </header>
+
+  <div class="grid">
+    @for (metric of metrics(); track metric.label) {
+      <mat-card appearance="outlined" class="metric">
+        <mat-card-content>
+          <div class="metric-top">
+            <span class="label">{{ metric.label }}</span>
+            <mat-icon>{{ metric.icon }}</mat-icon>
+          </div>
+          <strong class="value">{{ metric.value }}</strong>
+          <span class="hint">{{ metric.hint }}</span>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+</section>

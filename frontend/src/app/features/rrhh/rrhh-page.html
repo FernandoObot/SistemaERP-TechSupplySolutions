@@ -1,0 +1,162 @@
+<section class="rrhh">
+  <header>
+    <div>
+      <h1>Recursos Humanos</h1>
+      <p>Expediente de empleados, nómina y costo por departamento.</p>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button (click)="generarNomina()">
+        <mat-icon>payments</mat-icon>
+        Generar nómina
+      </button>
+      <button mat-flat-button color="primary" (click)="abrirEmpleado(null)">
+        <mat-icon>person_add</mat-icon>
+        Nuevo empleado
+      </button>
+    </div>
+  </header>
+
+  @if (mensaje()) {
+    <mat-card appearance="outlined"><mat-card-content><p class="ok">{{ mensaje() }}</p></mat-card-content></mat-card>
+  }
+
+  <mat-tab-group>
+    <mat-tab label="Empleados">
+      @if (empleados().length === 0) {
+        <mat-card appearance="outlined">
+          <mat-card-content><p>No hay empleados. Crea el primero con “Nuevo empleado”.</p></mat-card-content>
+        </mat-card>
+      } @else {
+        <mat-card appearance="outlined">
+          <table mat-table [dataSource]="empleados()" class="table">
+            <ng-container matColumnDef="nombre">
+              <th mat-header-cell *matHeaderCellDef>Nombre</th>
+              <td mat-cell *matCellDef="let e">{{ e.nombre }}</td>
+            </ng-container>
+            <ng-container matColumnDef="email">
+              <th mat-header-cell *matHeaderCellDef>Email</th>
+              <td mat-cell *matCellDef="let e">{{ e.email || '—' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="puesto">
+              <th mat-header-cell *matHeaderCellDef>Puesto</th>
+              <td mat-cell *matCellDef="let e">{{ e.puesto }}</td>
+            </ng-container>
+            <ng-container matColumnDef="departamento">
+              <th mat-header-cell *matHeaderCellDef>Departamento</th>
+              <td mat-cell *matCellDef="let e">{{ e.departamento }}</td>
+            </ng-container>
+            <ng-container matColumnDef="salario">
+              <th mat-header-cell *matHeaderCellDef>Salario</th>
+              <td mat-cell *matCellDef="let e">{{ e.salario | currency: 'MXN' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="activo">
+              <th mat-header-cell *matHeaderCellDef>Activo</th>
+              <td mat-cell *matCellDef="let e">
+                <mat-icon [class.inactive]="!e.activo">{{ e.activo ? 'check_circle' : 'cancel' }}</mat-icon>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="acciones">
+              <th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let e" class="actions">
+                <button mat-icon-button aria-label="Editar" (click)="abrirEmpleado(e)"><mat-icon>edit</mat-icon></button>
+                <button mat-icon-button aria-label="Desactivar" (click)="desactivar(e)"><mat-icon>delete</mat-icon></button>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="empleadoColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: empleadoColumns"></tr>
+          </table>
+        </mat-card>
+      }
+    </mat-tab>
+
+    <mat-tab label="Nóminas">
+      @if (nominas().length === 0) {
+        <mat-card appearance="outlined">
+          <mat-card-content><p>No hay nóminas. Genera una con “Generar nómina”.</p></mat-card-content>
+        </mat-card>
+      } @else {
+        <mat-card appearance="outlined">
+          <table mat-table [dataSource]="nominas()" class="table">
+            <ng-container matColumnDef="periodo">
+              <th mat-header-cell *matHeaderCellDef>Periodo</th>
+              <td mat-cell *matCellDef="let n">{{ n.periodo }}</td>
+            </ng-container>
+            <ng-container matColumnDef="fecha">
+              <th mat-header-cell *matHeaderCellDef>Fecha</th>
+              <td mat-cell *matCellDef="let n">{{ n.fecha | date: 'short' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="total">
+              <th mat-header-cell *matHeaderCellDef>Total</th>
+              <td mat-cell *matCellDef="let n">{{ n.total | currency: 'MXN' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="estado">
+              <th mat-header-cell *matHeaderCellDef>Estado</th>
+              <td mat-cell *matCellDef="let n"><span class="chip">{{ n.estado }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="acciones">
+              <th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let n" class="actions">
+                <button mat-stroked-button (click)="verDetalle(n)">Ver detalle</button>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="nominaColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: nominaColumns"></tr>
+          </table>
+        </mat-card>
+      }
+
+      @if (seleccionada(); as nomina) {
+        <h2 class="seccion">Detalle nómina {{ nomina.periodo }}</h2>
+        <mat-card appearance="outlined">
+          <table mat-table [dataSource]="nomina.detalles" class="table">
+            <ng-container matColumnDef="nombre">
+              <th mat-header-cell *matHeaderCellDef>Empleado</th>
+              <td mat-cell *matCellDef="let d">{{ d.nombre }}</td>
+            </ng-container>
+            <ng-container matColumnDef="departamento">
+              <th mat-header-cell *matHeaderCellDef>Departamento</th>
+              <td mat-cell *matCellDef="let d">{{ d.departamento }}</td>
+            </ng-container>
+            <ng-container matColumnDef="salarioBase">
+              <th mat-header-cell *matHeaderCellDef>Salario base</th>
+              <td mat-cell *matCellDef="let d">{{ d.salarioBase | currency: 'MXN' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="neto">
+              <th mat-header-cell *matHeaderCellDef>Neto</th>
+              <td mat-cell *matCellDef="let d">{{ d.neto | currency: 'MXN' }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="detalleColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: detalleColumns"></tr>
+          </table>
+        </mat-card>
+      }
+    </mat-tab>
+
+    <mat-tab label="Costo por departamento">
+      @if (costos().length === 0) {
+        <mat-card appearance="outlined">
+          <mat-card-content><p>No hay empleados activos para calcular el costo.</p></mat-card-content>
+        </mat-card>
+      } @else {
+        <mat-card appearance="outlined">
+          <table mat-table [dataSource]="costos()" class="table">
+            <ng-container matColumnDef="departamento">
+              <th mat-header-cell *matHeaderCellDef>Departamento</th>
+              <td mat-cell *matCellDef="let c">{{ c.departamento }}</td>
+            </ng-container>
+            <ng-container matColumnDef="empleados">
+              <th mat-header-cell *matHeaderCellDef>Empleados</th>
+              <td mat-cell *matCellDef="let c">{{ c.empleados }}</td>
+            </ng-container>
+            <ng-container matColumnDef="total">
+              <th mat-header-cell *matHeaderCellDef>Costo mensual</th>
+              <td mat-cell *matCellDef="let c">{{ c.total | currency: 'MXN' }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="costoColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: costoColumns"></tr>
+          </table>
+        </mat-card>
+      }
+    </mat-tab>
+  </mat-tab-group>
+</section>
