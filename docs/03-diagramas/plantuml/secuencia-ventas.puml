@@ -2,60 +2,100 @@
 title Secuencia — Ventas: cotización → OV → factura → cobro
 autonumber
 
-actor Cliente
 actor Vendedor
 participant "SPA Angular" as UI
-participant "Supabase Auth" as Auth
 participant "API Scala" as API
-participant "Dominio Ventas" as Dom
+participant "Dominio\nVentas" as Dom
 participant "Inventario" as Inv
-participant "Contabilidad" as Con
-database "PostgreSQL" as DB
+participant "Contabilidad\nAsientoWriter" as Con
+database "PostgreSQL\n(Supabase)" as DB
 
-Cliente -> UI : iniciar sesión
-UI -> Auth : login(credenciales)
-Auth --> UI : JWT
-UI -> API : POST /cotizaciones (Bearer JWT)
-API -> API : validar JWT (JWKS)
-API -> Dom : crearCotizacion(cliente, items)
-Dom -> Inv : consultarDisponibilidad(items)
-Inv --> Dom : disponible
-Dom -> DB : INSERT cotizacion + detalles
-API --> UI : 201 Cotizacion(vigencia)
-
-Cliente -> UI : aprobar cotización
-UI -> API : POST /ordenes-venta
-API -> Dom : convertirAOrdenVenta(cotizacion)
-Dom -> Inv : reservarStock(items)
-Inv -> DB : UPDATE stock SET reservado = reservado + n\nWHERE disponible >= n
-alt stock insuficiente
-  Inv --> Dom : error StockInsuficiente
-  API --> UI : 409 Conflict
-else stock reservado
-  Dom -> Dom : validarCredito(cliente, total)
-  alt crédito excedido
-    Dom -> DB : INSERT orden_venta (pendiente_autorizacion)
-    API --> UI : 202 Accepted (requiere autorización)
-  else crédito aprobado
-    Dom -> DB : INSERT orden_venta (confirmada)
-    API --> UI : 201 Created
-  end
+== Cotización ==
+Vendedor -> UI : nueva cotización (cliente, vigencia, líneas)
+UI -> API : POST /api/v1/cotizaciones\n{clienteId, vigencia, detalles[]}
+API -> Dom : validar (vigencia, líneas, descuento)\ncalcular subtotal, IVA 16%, total
+alt inválido
+  API --> UI : 422 VALIDACION
+else válido
+  Dom -> DB : BEGIN\nINSERT cotizaciones + detalles_cotizacion\nCOMMIT
+  API --> UI : 200 Cotizacion {folio, total}
 end
 
-Vendedor -> UI : facturar OV
-UI -> API : POST /facturas
-API -> Dom : emitirFactura(ov)
-Dom -> Con : generarCuentaPorCobrar(factura)
-Con -> DB : INSERT cuenta_por_cobrar
-Dom -> Con : registrarAsiento(factura)
-Con -> DB : INSERT asiento + lineas
-API --> UI : 201 Factura
+== Conversión a orden de venta ==
+Vendedor -> UI : convertir cotización
+UI -> API : POST /api/v1/cotizaciones/{id}/convertir {almacenId}
+API -> Dom : validar estado y vigencia
+alt vencida / ya convertida
+  API --> UI : 422 / 409
+else vigente
+  Dom -> DB : BEGIN
+  Dom -> DB : INSERT ordenes_venta (BORRADOR) + detalles_ov
+  Dom -> DB : UPDATE cotizaciones estado = CONVERTIDA
+  Dom -> DB : COMMIT
+  API --> UI : 200 OrdenVenta
+end
 
-Cliente -> UI : registrar pago
-UI -> API : POST /pagos
-API -> Dom : registrarPago(factura, monto)
-Dom -> DB : INSERT pago
-Dom -> DB : UPDATE saldo_cliente
-API --> UI : 201 Pago
+== Confirmación: crédito + reserva de stock ==
+Vendedor -> UI : confirmar OV
+UI -> API : POST /api/v1/ordenes-venta/{id}/confirmar
+API -> Dom : confirmarOrden
+Dom -> DB : SELECT OV + detalles, cliente (límite, saldo),\nsum(total) de OV confirmadas
+Dom -> Dom : disponible = límite - saldo - comprometido
+alt crédito insuficiente
+  API --> UI : 422 REGLA_NEGOCIO
+else crédito suficiente
+  Dom -> DB : BEGIN
+  loop cada línea
+    Dom -> DB : SELECT stock FOR UPDATE
+    Dom -> DB : disponible = cantidad - reservado
+    alt stock insuficiente
+      Dom -> DB : ROLLBACK
+      API --> UI : 422 REGLA_NEGOCIO
+    else suficiente
+      Dom -> DB : UPDATE stock SET reservado = reservado + n
+    end
+  end
+  Dom -> DB : UPDATE ordenes_venta estado = CONFIRMADA
+  Dom -> DB : COMMIT
+  API --> UI : 200 OrdenVenta
+end
+
+== Facturación ==
+Vendedor -> UI : facturar OV
+UI -> API : POST /api/v1/ordenes-venta/{id}/facturar
+Dom -> DB : BEGIN
+loop cada línea
+  Dom -> DB : UPDATE stock cantidad - n, reservado - n
+  Inv -> DB : INSERT movimiento SALIDA (referencia = folio OV)
+end
+Dom -> DB : INSERT facturas (folio FAC-...)
+Dom -> DB : INSERT cuentas_por_cobrar (saldo = total, vence +30 días)
+Dom -> DB : UPDATE clientes saldo = saldo + total
+Con -> DB : INSERT asientos + lineas_asiento\nDebe 1201 CxC / Haber 4101 Ingresos / Haber 2102 IVA
+Dom -> DB : UPDATE ordenes_venta estado = FACTURADA
+Dom -> DB : COMMIT
+API --> UI : 200 Factura
+
+== Cobro ==
+Vendedor -> UI : registrar pago
+UI -> API : POST /api/v1/cuentas-por-cobrar/{id}/pagos\n{monto, medio, referencia}
+API -> Dom : validar monto > 0 y <= saldo
+alt excede saldo
+  API --> UI : 422 REGLA_NEGOCIO
+else válido
+  Dom -> DB : BEGIN
+  Dom -> DB : INSERT pagos
+  Dom -> DB : UPDATE cuentas_por_cobrar saldo y estado
+  Dom -> DB : UPDATE clientes saldo = saldo - monto
+  Con -> DB : INSERT asientos + lineas_asiento\nDebe 1102 Bancos / Haber 1201 CxC
+  Dom -> DB : COMMIT
+  API --> UI : 200 Pago
+end
+
+note over Dom, DB
+  Confirmar, facturar y cobrar usan transacciones
+  con bloqueo FOR UPDATE y generan asiento contable
+  en la misma transacción.
+end note
 
 @enduml

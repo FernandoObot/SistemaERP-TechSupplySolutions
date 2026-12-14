@@ -1,0 +1,62 @@
+@startuml secuencia-rrhh
+title Secuencia — RRHH: empleados, nómina y costo por departamento (CU-13)
+autonumber
+
+actor "Analista RRHH" as RRHH
+participant "SPA Angular" as UI
+participant "API Scala" as API
+participant "Dominio\nRRHH" as Dom
+participant "AsientoWriter" as Writer
+database "PostgreSQL\n(Supabase)" as DB
+
+== Gestión de empleados ==
+RRHH -> UI : nuevo empleado
+UI -> API : POST /api/v1/empleados\n{nombre, email, puesto, departamento, salario}
+API -> API : validar JWT + rol RRHH\n(opt-in AUTH_REQUIRED)
+API -> Dom : validarEmpleado (nombre, puesto, depto, salario > 0)
+alt inválido
+  API --> UI : 422 VALIDACION
+else válido
+  Dom -> DB : INSERT empleados
+  API --> UI : 200 Empleado
+end
+
+== Generación de nómina ==
+RRHH -> UI : generar nómina del periodo YYYY-MM
+UI -> API : POST /api/v1/nominas {periodo}
+API -> Dom : validarPeriodo (YYYY-MM)
+Dom -> DB : SELECT id FROM nominas WHERE periodo = $1
+alt periodo duplicado
+  API --> UI : 409 CONFLICTO
+else periodo nuevo
+  Dom -> DB : SELECT empleados activos + salario
+  alt sin empleados activos
+    API --> UI : 422 REGLA_NEGOCIO
+  else hay empleados
+    Dom -> DB : BEGIN
+    Dom -> DB : INSERT nominas (total = Σ salarios)
+    loop cada empleado activo
+      Dom -> DB : INSERT detalles_nomina\n(salario_base, percepciones, deducciones, neto)
+    end
+    Dom -> Writer : registrar(origen=NOMINA, ref=NOMINA-YYYY-MM)\nDebe 5102 Gastos de personal / Haber 2103 Sueldos por pagar
+    Writer -> DB : INSERT asientos + lineas_asiento
+    Dom -> DB : COMMIT
+    API --> UI : 200 Nomina {detalles}
+  end
+end
+
+UI -> API : GET /api/v1/nominas/{id}
+API --> UI : Nomina con detalle por empleado
+
+== Costo por departamento ==
+RRHH -> UI : consultar costo
+UI -> API : GET /api/v1/rrhh/costo-por-departamento
+API -> DB : SELECT departamento, count(*), sum(salario)\nFROM empleados WHERE activo GROUP BY departamento
+API --> UI : [{departamento, empleados, total}]
+
+note over Dom, DB
+  La nómina y su asiento contable se escriben
+  en la misma transacción.
+end note
+
+@enduml

@@ -1,5 +1,5 @@
 @startuml secuencia-compras
-title Secuencia — Compras: requisición → OC → recepción → contabilidad
+title Secuencia — Compras: OC → recepción → inventario, CxP y asiento
 autonumber
 
 actor Comprador
@@ -8,48 +8,48 @@ participant "SPA Angular" as UI
 participant "API Scala\n(http4s/Tapir)" as API
 participant "Dominio\nCompras" as Dom
 participant "Inventario" as Inv
-participant "Contabilidad" as Con
+participant "Contabilidad\nAsientoWriter" as Con
 database "PostgreSQL\n(Supabase)" as DB
 
-== Detección y requisición ==
-API -> DB : consultar stock vs punto de reorden
-API -> Dom : crearRequisicion(producto, cantidadSugerida)
-Dom -> DB : INSERT requisicion (pendiente)
-Dom --> API : Requisicion
+== Emisión de orden de compra ==
+Comprador -> UI : nueva orden (proveedor + líneas)
+UI -> API : POST /api/v1/ordenes-compra\n{proveedorId, observaciones, detalles[]}
+API -> Dom : validarOrden (detalles ≥ 1, cantidad > 0, precio ≥ 0)
+alt inválido
+  API --> UI : 422 VALIDACION
+else válido
+  Dom -> DB : BEGIN
+  Dom -> DB : INSERT ordenes_compra (folio, estado=ENVIADA, total)\nINSERT detalles_oc
+  Dom -> DB : COMMIT
+  API --> UI : 200 OrdenCompra {folio, total, detalles}
+end
 
-== Emisión de OC ==
-Comprador -> UI : aprobar requisición
-UI -> API : POST /api/v1/compras/ordenes
-API -> Dom : emitirOrdenCompra(requisicion, proveedor)
-Dom -> DB : BEGIN
-Dom -> DB : INSERT orden_compra + detalles
-Dom -> DB : COMMIT
-Dom --> API : OrdenCompra(folio, total)
-API --> UI : 201 Created
-
-== Recepción ==
-Almacenista -> UI : registrar recepción
-UI -> API : POST /api/v1/compras/recepciones
-API -> Dom : registrarRecepcion(oc, partidas)
-Dom -> DB : BEGIN
-Dom -> Inv : registrarEntrada(producto, cantidad)
-Inv -> DB : UPDATE stock (stock + cantidad)
-Inv -> DB : INSERT movimiento (entrada)
-Dom -> Con : generarCuentaPorPagar(oc, facturaProveedor)
-Con -> DB : INSERT cuenta_por_pagar
-Dom -> DB : COMMIT
-API --> UI : 201 Created
-
-== Asiento contable ==
-API -> Con : registrarAsiento(recepcion)
-Con -> Con : validar debe = haber y periodo abierto
-Con -> DB : INSERT asiento + lineas
-Con --> API : Asiento(referencia=recepcion)
+== Recepción de bienes ==
+Almacenista -> UI : recepción contra OC
+UI -> API : POST /api/v1/ordenes-compra/{id}/recepciones\n{almacenId, observaciones, detalles: [{detalleOcId, cantidadRecibida}]}
+API -> API : validar JWT + rol ALMACEN/COMPRADOR\n(opt-in AUTH_REQUIRED)
+API -> Dom : validarRecepcion
+alt más cantidad que lo pendiente
+  API --> UI : 422 REGLA_NEGOCIO
+else válido
+  Dom -> DB : BEGIN
+  Dom -> DB : SELECT pendientes (detalles_oc vs detalles_recepcion)
+  Dom -> DB : INSERT recepciones + detalles_recepcion
+  loop cada línea recibida
+    Inv -> DB : INSERT movimiento ENTRADA
+    Inv -> DB : UPSERT stock (cantidad + n)
+  end
+  Dom -> DB : INSERT cuentas_por_pagar (monto = Σ cantidad × precio)
+  Con -> DB : INSERT asientos + lineas_asiento\nDebe 1301 Inventario / Haber 2101 CxP
+  Dom -> DB : UPDATE ordenes_compra estado = PARCIAL/RECIBIDA
+  Dom -> DB : COMMIT
+  API --> UI : 200 Recepcion
+end
 
 note over Dom, DB
-  Toda la recepción ocurre en una
-  transacción atómica: stock, movimiento,
-  cuenta por pagar y asiento.
+  Recepción, movimiento, stock, cuenta por pagar
+  y asiento se escriben en una sola transacción.
+  La auditoría se registra por trigger.
 end note
 
 @enduml

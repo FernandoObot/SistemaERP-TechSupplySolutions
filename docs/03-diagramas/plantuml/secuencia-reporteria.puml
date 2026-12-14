@@ -1,0 +1,54 @@
+@startuml secuencia-reporteria
+title Secuencia — Reportería: dashboard y reportes (CU-14)
+autonumber
+
+actor Gerente
+participant "SPA Angular" as UI
+participant "API Scala" as API
+participant "Repositorio\nReportería" as Repo
+database "PostgreSQL\n(Supabase)" as DB
+
+Gerente -> UI : abrir panel general
+UI -> API : GET /api/v1/reportes/dashboard
+API -> Repo : dashboard()
+par consultas agregadas
+  Repo -> DB : SUM(facturas.total) día / mes
+  Repo -> DB : COUNT(stock <= punto_reorden)
+  Repo -> DB : COUNT(OC en BORRADOR/ENVIADA/PARCIAL)
+  Repo -> DB : SUM(cuentas_por_cobrar.saldo pendiente)
+  Repo -> DB : COUNT(facturas del mes)
+end
+DB --> Repo : indicadores
+Repo --> API : DashboardResumen
+API --> UI : {ventasHoy, ventasMes, facturasMes, stockBajo, OC pendientes, CxC}
+UI --> Gerente : tarjetas con indicadores
+
+Gerente -> UI : elegir desde / hasta y generar
+UI -> API : GET /api/v1/reportes/ventas-por-cliente?desde=&hasta=
+API -> Repo : ventasPorCliente(desde, hasta fin de día)
+Repo -> DB : SELECT cliente, count(facturas), sum(total)\nFROM facturas JOIN clientes\nWHERE fecha ∈ [desde, hasta] AND estado <> 'CANCELADA'\nGROUP BY cliente ORDER BY total DESC
+DB --> Repo : ventas por cliente
+API --> UI : VentasPorCliente[]
+
+Gerente -> UI : ver ventas por línea / top productos
+UI -> API : GET /api/v1/reportes/ventas-por-linea
+UI -> API : GET /api/v1/reportes/top-productos
+API -> Repo : joins facturas → ordenes_venta → detalles_ov → productos
+Repo -> DB : agregados por línea / producto (top 20)
+API --> UI : VentasPorLinea[] / TopProducto[]
+
+Gerente -> UI : ver cartera
+UI -> API : GET /api/v1/reportes/cartera
+API -> Repo : cartera()
+Repo -> DB : SELECT CxC + factura + cliente,\ndías vencidos = today - fecha_vencimiento
+API --> UI : CarteraItem[]
+
+Gerente -> UI : exportar
+UI -> UI : generar CSV (Blob) y descargar
+
+note over API, DB
+  "Hasta" sin hora se interpreta como fin del día
+  inclusive. Las facturas canceladas no suman.
+end note
+
+@enduml

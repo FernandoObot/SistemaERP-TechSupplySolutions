@@ -1,0 +1,82 @@
+@startuml secuencia-seguridad-usuarios
+title Secuencia — Seguridad: autenticación y administración de usuarios/roles (CU-00, CU-02)
+autonumber
+
+actor Admin
+participant "SPA Angular" as UI
+participant "Supabase Auth\n(GoTrue)" as Auth
+participant "API Scala\nAuthMiddleware" as API
+participant "Supabase Admin API" as AdminAPI
+database "PostgreSQL\n(roles, auditoría)" as DB
+
+== Inicio de sesión ==
+Admin -> UI : email + contraseña
+UI -> Auth : POST /auth/v1/token?grant_type=password
+Auth -> DB : validar credenciales
+Auth --> UI : access_token (JWT) + user\n(app_metadata / user_metadata.role)
+UI -> UI : guardar sesión y roles (localStorage)
+UI -> API : GET /api/v1/...\nAuthorization: Bearer <jwt>
+
+alt ruta pública (/health, /docs, OPTIONS)
+  API --> UI : respuesta
+else ruta protegida (AUTH_REQUIRED=true o /usuarios, /roles)
+  alt sin token o token inválido
+    API -> Auth : GET /auth/v1/user (apikey anon)
+    Auth --> API : 401
+    API --> UI : 401 NO_AUTENTICADO / TOKEN_INVALIDO
+  else token válido
+    API -> Auth : GET /auth/v1/user (apikey anon)
+    Auth --> API : usuario + role
+    API -> API : RBAC por ruta y método\nGET: autenticado\nPOST/PUT/PATCH/DELETE: rol del módulo\n/usuarios, /roles: ADMIN
+    alt rol insuficiente
+      API --> UI : 403 SIN_PERMISO
+    else autorizado
+      API --> UI : 200 OK
+    end
+  end
+end
+
+== Administración de usuarios (solo ADMIN) ==
+Admin -> UI : Seguridad → Usuarios
+UI -> API : GET /api/v1/usuarios (Bearer JWT)
+API -> API : AuthMiddleware exige ADMIN\n(aunque AUTH_REQUIRED=false)
+API -> AdminAPI : GET /auth/v1/admin/users\n(service_role key)
+AdminAPI --> API : lista de usuarios de Supabase Auth
+API --> UI : UsuarioCuenta[]
+
+Admin -> UI : crear usuario (email, password, nombre, rol)
+UI -> API : POST /api/v1/usuarios
+API -> API : validar email, password ≥ 6, role
+API -> AdminAPI : POST /auth/v1/admin/users\n{email, password, email_confirm=true,\nuser_metadata.nombre, app_metadata.role}
+AdminAPI --> API : usuario creado
+API --> UI : 200 UsuarioCuenta
+
+Admin -> UI : cambiar rol
+UI -> API : PUT /api/v1/usuarios/{id}/rol {role}
+API -> AdminAPI : PUT /auth/v1/admin/users/{id}\n{app_metadata: {role}}
+AdminAPI --> API : usuario actualizado
+API --> UI : 200 UsuarioCuenta
+
+Admin -> UI : eliminar usuario
+UI -> API : DELETE /api/v1/usuarios/{id}
+API -> AdminAPI : DELETE /auth/v1/admin/users/{id}
+API --> UI : 204 No Content
+
+== Catálogo de roles ==
+Admin -> UI : crear rol
+UI -> API : POST /api/v1/roles {nombre, descripcion}
+API -> DB : SELECT nombre (unicidad)
+alt ya existe
+  API --> UI : 409 CONFLICTO
+else nuevo
+  API -> DB : INSERT roles
+  API --> UI : 200 Rol
+end
+
+note over API, AdminAPI
+  La service_role key solo existe en el backend.
+  Los endpoints /usuarios y /roles siempre exigen
+  JWT ADMIN, incluso con AUTH_REQUIRED=false.
+end note
+
+@enduml

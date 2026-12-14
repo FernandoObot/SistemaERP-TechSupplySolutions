@@ -45,8 +45,8 @@ docs/
 | Frontend | **Angular 22 (standalone) + TypeScript** | Requisito del equipo; tipado fuerte, inyección de dependencias, soporte empresarial. |
 | API / Backend | **Scala 3.9 + http4s + Tapir + Cats Effect + Circe** | Programación funcional pura, efectos controlados, endpoints tipados. |
 | Persistencia | **Supabase (PostgreSQL 15+) + Skunk** | Postgres administrado, migraciones y RLS; Skunk es un cliente funcional y type-safe. |
-| Autenticación | **Supabase Auth (GoTrue) + JWT** | Login, registro, recuperación y sesiones sin construir un IdP propio. El backend valida el JWT (JWKS). |
-| Reportes | **Metabase** (dashboards) + **JasperReports** (PDF formales) | Metabase entrega inteligencia de negocio rápida; JasperReports cubre reportes imprimibles. |
+| Autenticación | **Supabase Auth (GoTrue) + JWT** | Login, registro y sesiones sin construir un IdP propio. El backend valida el JWT contra `/auth/v1/user` y aplica RBAC. |
+| Reportes | **Dashboard + reportes propios + export CSV** | Implementado en la API/SPA; Metabase y JasperReports quedan como mejora para PDF/XLSX formal. |
 | Documentación | **Markdown + MkDocs Material + PlantUML + OpenAPI** | Documentación versionada y navegable; OpenAPI se genera desde Tapir. |
 | Versionado | **Git + GitHub, GitHub Flow + Conventional Commits** | Ramas cortas, PRs revisados, historial semántico y `main` estable. |
 | CI/CD | **GitHub Actions** | Lint, pruebas, cobertura, exportación de OpenAPI y render de PlantUML. |
@@ -61,7 +61,8 @@ Alternativa válida si el equipo prefiere ZIO: `zio-http` + `tapir-zio`.
 
 ### Nota sobre Supabase y la API
 
-El frontend usa `@supabase/supabase-js` **solo** para autenticación y, si se decide,
-Storage. Las reglas de negocio viven en la API Scala; el frontend **no** debe escribir
-directamente en las tablas del dominio. La API se conecta a Postgres (Skunk) y valida
-el JWT emitido por Supabase. Las políticas RLS actúan como defensa en profundidad.
+El frontend autentica contra Supabase Auth por REST (`/auth/v1/token`) y adjunta el JWT
+en cada petición. Las reglas de negocio viven en la API Scala; el frontend **no** escribe
+directamente en las tablas del dominio. La API se conecta a Postgres (Skunk), valida el
+token contra Supabase y aplica RBAC. Las políticas RLS son defensa en profundidad. La
+`service_role` key solo se usa en el backend (Admin API de usuarios).

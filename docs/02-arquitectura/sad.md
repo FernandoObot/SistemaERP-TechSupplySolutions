@@ -102,7 +102,19 @@ Describe el modelo de dominio, sus paquetes y responsabilidades. Diagramas:
 ## 5. Vista de Procesos
 
 Describe la interacción y concurrencia. Diagramas de secuencia en
-`plantuml/secuencia-*.puml`.
+`plantuml/secuencia-*.puml`:
+
+| Proceso | Diagrama | Casos de uso |
+|---|---|---|
+| Autenticación, JWT y RBAC | `secuencia-autenticacion.puml` | CU-00 |
+| Seguridad: usuarios y roles | `secuencia-seguridad-usuarios.puml` | CU-00, CU-02 |
+| Compras y recepción | `secuencia-compras.puml` | CU-04, CU-05 |
+| Inventario: movimientos y alertas | `secuencia-inventario.puml` | CU-06 |
+| Inventario: conteo cíclico | `secuencia-conteo-inventario.puml` | CU-07 |
+| Ventas, facturación y cobro | `secuencia-ventas.puml` | CU-08, CU-09, CU-10 |
+| Contabilidad y reportes | `secuencia-contabilidad.puml` | CU-11, CU-12 |
+| RRHH: empleados y nómina | `secuencia-rrhh.puml` | CU-13 |
+| Reportería y dashboard | `secuencia-reporteria.puml` | CU-14 |
 
 ### 5.1 Flujo de compras (requisición → OC → recepción → contabilidad)
 
@@ -136,8 +148,10 @@ Describe la interacción y concurrencia. Diagramas de secuencia en
 
 1. Angular autentica contra **Supabase Auth** y recibe el JWT.
 2. Cada petición a la API incluye `Authorization: Bearer <jwt>`.
-3. La API valida firma y expiración contra el **JWKS** de Supabase y resuelve el rol.
-4. La API aplica RBAC; RLS es la segunda barrera a nivel de base de datos.
+3. La API valida el token contra `GET {SUPABASE_URL}/auth/v1/user` y resuelve el rol
+   desde `app_metadata.role` (o `user_metadata.role`).
+4. La API aplica RBAC por ruta/método; RLS es la segunda barrera a nivel de base de datos.
+   Los endpoints de usuarios y roles exigen rol `ADMIN` incluso con `AUTH_REQUIRED=false`.
 
 ---
 
